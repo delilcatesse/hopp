@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hopp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Schach lernen, Stück für Stück. Mit kleinen Levels, täglichen Aufgaben und Partien gegen Knurr.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hopp">
+<meta property="og:description" content="Schach lernen, Stück für Stück. Mit kleinen Levels, täglichen Aufgaben und Partien gegen Knurr.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://delilcatesse.github.io/hopp/">
+<meta property="og:image" content="https://delilcatesse.github.io/hopp/icons/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f0f4f9">
+<meta name="apple-mobile-web-app-title" content="Hopp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<!-- Die kurze Sequenz beim Start: Hopp macht einen Springerzug. Läuft nur mit CSS, damit nichts ruckelt, während die App lädt. -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 -14 120 134">
+    <defs><linearGradient id="hopp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb14c"/><stop offset="1" stop-color="#ea7414"/></linearGradient></defs>
+    <rect class="dark" style="--d:90ms" x="2" y="2" width="36" height="36" rx="9"/><rect class="" style="--d:135ms" x="42" y="2" width="36" height="36" rx="9"/><rect class="dark" style="--d:180ms" x="82" y="2" width="36" height="36" rx="9"/><rect class="" style="--d:45ms" x="2" y="42" width="36" height="36" rx="9"/><rect class="dark" style="--d:90ms" x="42" y="42" width="36" height="36" rx="9"/><rect class="" style="--d:135ms" x="82" y="42" width="36" height="36" rx="9"/><rect class="dark" style="--d:0ms" x="2" y="82" width="36" height="36" rx="9"/><rect class="" style="--d:45ms" x="42" y="82" width="36" height="36" rx="9"/><rect class="dark" style="--d:90ms" x="82" y="82" width="36" height="36" rx="9"/>
+    <rect class="goal" x="42" y="2" width="36" height="36" rx="9"/>
+    <g class="right"><g class="up"><g class="body"><g transform="translate(41 77) scale(-.42 .42)"><path d="M31 82c-2-15 9-22 14-33-7 2-11 5-16 9-5 4-11 2-13-3-2-4 0-8 2-11l15-20c2-6 3-10 7-15 4 3 6 5 7 9 22 1 35 19 35 42 0 10-2 16-4 22q-1 3-5 3H36q-4 0-5-3z" fill="url(#hopp)" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><rect class="eye" x="45" y="31" width="8.500" height="15" rx="4.250" fill="#fff"/></g></g></g></g>
+  </svg>
+  <p class="name"><span>H</span><span>o</span><span>p</span><span>p</span></p>
+  <p class="by">by delilcatesse</p>
+</div>
+<script>
+  // Einmal pro Start. Wer tippt oder keine Bewegung möchte, ist sofort in der App.
+  (() => {
+    const splash = document.getElementById("splash"), page = document.documentElement;
+    let seen = false;
+    try { seen = sessionStorage.getItem("gestartet"); sessionStorage.setItem("gestartet", "1"); } catch { /* dann eben jedes Mal */ }
+    if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { splash.remove(); return; }
+    page.classList.add("booting");
+    const end = () => { splash.remove(); page.classList.remove("booting"); };
+    splash.addEventListener("animationend", (e) => { if (e.target === splash) end(); });
+    setTimeout(end, 4000); // falls das Ende einmal nicht gemeldet wird
+    window.addEventListener("click", (e) => { if (page.classList.contains("booting")) { e.preventDefault(); e.stopPropagation(); end(); } }, true);
+  })();
+</script>
+
+<main id="home-screen">
+  <section id="heute">
+    <header><h1>Heute</h1><button class="open-settings round" aria-label="Einstellungen"><i data-icon="gear"></i></button></header>
+    <div id="now" class="card">
+      <div id="ring"></div>
+      <div><p id="now-label"></p><h2 id="now-name"></h2><p id="now-text"></p></div>
+    </div>
+    <a id="home-next" class="go"></a>
+    <ul id="steps" class="group"></ul>
+    <a href="#profil" id="week" class="group"><span>Woche</span><ol></ol></a>
+  </section>
+
+  <section id="reise" hidden>
+    <div id="pages"></div>
+    <header>
+      <a href="#welten" class="round" aria-label="Alle Welten"><i data-icon="list"></i></a>
+      <div id="place"><h1></h1><p></p></div>
+      <button class="open-settings round" aria-label="Einstellungen"><i data-icon="gear"></i></button>
+    </header>
+    <p id="story"></p>
+    <div id="sheet"><div id="dots"></div><div><span><b id="sheet-name"></b><span id="sheet-crowns"></span></span><a id="sheet-go" class="go"></a></div></div>
+  </section>
+
+  <section id="welten" hidden>
+    <header><a href="#reise" class="round" aria-label="Zurück zum Weg"><i data-icon="back"></i></a><h1>Welten</h1><span id="total" class="pill"></span></header>
+    <ul id="worlds" class="group"></ul>
+    <h2 class="label">Neu beim Schach?</h2>
+    <ul id="newbie" class="group"></ul>
+  </section>
+
+  <section id="welt" hidden>
+    <header><a href="#welten" class="round" aria-label="Zurück zu den Welten"><i data-icon="back"></i></a><span id="world-total" class="pill"></span></header>
+    <div id="world-head"></div>
+    <ol id="levels" class="group"></ol>
+  </section>
+
+  <section id="profil" hidden>
+    <header><h1>Profil</h1><button class="open-settings round" aria-label="Einstellungen"><i data-icon="gear"></i></button></header>
+    <div id="profile-tabs" class="segments"><a href="#profil">Überblick</a><a href="#muster">Muster</a><a href="#partien">Partien</a></div>
+    <div id="tab-profil">
+      <div id="rank" class="card"></div>
+      <ul id="numbers" class="group"></ul>
+      <h2 class="label">Dein Können</h2>
+      <ul id="areas" class="group"></ul>
+      <p id="stand-text" class="foot"></p>
+      <ul class="group"><li><button id="journal-row"><span class="tile indigo"><i data-fill="book"></i></span><span><b>Lerntagebuch</b><small>Zeigt, ob du besser wirst</small></span><em></em></button></li></ul>
+      <button id="save-progress" class="more">Fortschritt sichern oder laden</button>
+      <ul class="group">
+        <li hidden><button id="install-row"><span class="tile blue"><i data-icon="share"></i></span><span><b>Zum Home-Bildschirm</b><small>Öffnet sich dann wie eine App</small></span></button></li>
+        <li><button id="about-row"><span class="tile gray"><i data-icon="info"></i></span><span><b>Über diese App</b><small>Wo dein Spielstand liegt</small></span></button></li>
+      </ul>
+    </div>
+    <div id="tab-muster" hidden>
+      <p id="patterns-text" class="foot"></p>
+      <ul id="patterns"></ul>
+    </div>
+    <div id="tab-partien" hidden>
+      <p id="game-count" class="foot"></p>
+      <ul id="game-list" class="group"></ul>
+      <button id="copy-games" class="more">Alle Partien kopieren</button>
+    </div>
+  </section>
+
+  <section id="spielen" hidden>
+    <header><h1>Spielen</h1><button class="open-settings round" aria-label="Einstellungen"><i data-icon="gear"></i></button></header>
+    <a id="resume-game" class="card" hidden><span id="resume-face"></span><span><b>Deine Partie läuft</b><small id="resume-text"></small></span><em class="go">Weiter</em></a>
+    <div id="versus" class="card">
+      <div id="opponent"><div id="knurr"></div><p id="says" aria-live="polite"></p></div>
+      <h3 id="strength-title">Wie stark soll er sein?</h3>
+      <div id="strength" class="segments sliding" role="group" aria-labelledby="strength-title"></div>
+      <label id="elo-choice" hidden><small>Leichter</small><input type="range" id="elo-slider" aria-label="Stärke von Knurr"><small>Schwerer</small></label>
+      <h3 id="side-title">Deine Farbe</h3>
+      <div id="side" class="segments sliding" role="group" aria-labelledby="side-title"><button data-value="w"></button><button data-value="b"></button><button data-value="?"></button></div>
+      <button id="start-game" class="go">Partie starten</button>
+      <p id="goal"></p>
+    </div>
+    <ul id="play-info" class="group"></ul>
+  </section>
+
+  <nav>
+    <a href="#heute"><i data-fill="spark"></i>Heute</a>
+    <a href="#reise"><i data-fill="compass"></i>Reise</a>
+    <a href="#spielen"><i data-fill="rook"></i>Spielen</a>
+    <a href="#profil"><i data-fill="person"></i>Profil</a>
+  </nav>
+</main>
+
+<main id="intro-screen" hidden><div id="intro"></div></main>
+
+<main id="level-screen" hidden>
+  <header>
+    <button id="back" class="round" aria-label="Zurück zur Übersicht"><i data-icon="back"></i></button>
+    <h2 id="level-name"></h2>
+    <div id="rounds" class="segments" role="group" aria-label="Runde wählen" hidden></div>
+    <button class="open-settings round" aria-label="Einstellungen"><i data-icon="gear"></i></button>
+  </header>
+  <p id="duel-news" class="unseen" aria-live="assertive"></p>
+  <div id="seat-b" class="seat" role="group" hidden></div>
+  <div id="speech"><div id="speaker"></div><div><b id="speaker-name"></b><p id="text" aria-live="polite"></p></div></div>
+  <div id="frame"><div id="ranks" aria-hidden="true"></div><div id="board"><div id="squares"></div><div id="pieces"></div><svg id="arrows" aria-hidden="true"></svg><div id="promotion" hidden></div></div><div id="files" aria-hidden="true"></div></div>
+  <div id="seat-w" class="seat" role="group" hidden></div>
+  <div id="status"><span id="my-side" hidden></span><p id="moves"></p></div>
+  <footer id="tools">
+    <div><button id="undo"></button><button id="restart"></button></div>
+    <button id="hint"><i data-fill="bulb"></i>Tipp</button>
+  </footer>
+  <div id="go-on"><button id="proceed" class="big" hidden></button><button id="second" class="plain" hidden></button></div>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <header><button class="round" value="close" aria-label="Zurück"><i data-icon="back"></i></button><h2 id="settings-title">Einstellungen</h2></header>
+    <div id="settings-list"></div>
+    <div id="settings-look" class="segments" role="group" aria-label="Aussehen"></div>
+    <div id="settings-board" class="boards card" role="group" aria-label="Brettfarbe"></div>
+    <button type="button" id="intro-again" class="more">Einführung noch mal ansehen</button>
+  </form>
+</dialog>
+<dialog id="backup" aria-labelledby="backup-title">
+  <form method="dialog">
+    <h2 id="backup-title">Fortschritt sichern</h2>
+    <p id="backup-info"></p>
+    <textarea id="backup-text" rows="4" spellcheck="false" autocomplete="off" aria-label="Sicherungstext"></textarea>
+    <button type="button" id="backup-copy" class="big">Text kopieren</button>
+    <button type="button" id="backup-load">Eingefügten Text laden</button>
+    <button value="close">Schließen</button>
+  </form>
+</dialog>
+<dialog id="journal" aria-labelledby="journal-title">
+  <form method="dialog">
+    <h2 id="journal-title">Lerntagebuch</h2>
+    <p id="journal-info"></p>
+    <textarea id="journal-text" rows="5" readonly spellcheck="false" aria-label="Tagebuch"></textarea>
+    <button type="button" id="journal-copy" class="big">Text kopieren</button>
+    <button type="button" id="journal-file">Als .txt speichern</button>
+    <button type="button" id="journal-on"></button>
+    <p class="fine">Messpartien sind zwei Partien pro Woche ohne Hilfe gegen immer denselben Knurr. So siehst du genau, ob du besser wirst.</p>
+    <button value="close">Schließen</button>
+  </form>
+</dialog>
+<dialog id="coach" aria-labelledby="coach-title">
+  <form method="dialog">
+    <div id="coach-tile"></div>
+    <h2 id="coach-title"></h2>
+    <p id="coach-text"></p>
+    <button class="big" value="close" autofocus>Verstanden</button>
+  </form>
+</dialog>
+<dialog id="install" aria-labelledby="install-title">
+  <form method="dialog">
+    <h2 id="install-title">Leg dir die App aufs Handy</h2>
+    <p id="install-more"></p>
+    <ol id="install-steps"></ol>
+    <button id="install-go" class="big" value="go">Installieren</button>
+    <button id="install-close"></button>
+  </form>
+</dialog>
+<dialog id="about" aria-labelledby="about-title">
+  <form method="dialog">
+    <h2 id="about-title">Hopp</h2>
+    <p class="fine">by delilcatesse</p>
+    <p>Die App merkt sich, was du spielst und übst, und sucht danach passende Aufgaben aus. Alles liegt nur auf diesem Gerät. Es gibt kein Konto, keine Werbung, und nichts davon wird verschickt.</p>
+    <p>Löschst du die Daten deines Browsers, ist auch der Spielstand weg. Mit „Fortschritt sichern“ kannst du ihn vorher kopieren.</p>
+    <p id="about-host">Diese Seite liegt bei GitHub. Wie bei jeder Webseite sieht der Anbieter beim Laden deine IP-Adresse.</p>
+    <p class="fine">Aufgaben: Lichess-Datenbank (CC0). Klänge: Kenney (CC0). Schrift: Inter (OFL). Schachregeln: chess.js von Jeff Hlywa (BSD).</p>
+    <button class="big">Schließen</button>
+  </form>
+</dialog>
+<dialog id="duel-end" aria-labelledby="duel-end-title">
+  <form method="dialog">
+    <h2 id="duel-end-title">Partie beenden?</h2>
+    <button value="resign">Ich gebe auf</button>
+    <button value="draw">Unentschieden, wir sind uns einig</button>
+    <button value="" class="big" autofocus>Weiterspielen</button>
+  </form>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <button id="ask-no" class="big" value="no" autofocus></button>
+    <button id="ask-yes" value="yes"></button>
+  </form>
+</dialog>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+  <section>
+    <div id="win-hero"></div>
+    <h2 id="win-title"></h2>
+    <div id="win-crowns"></div>
+    <p id="win-moves"></p>
+    <div id="win-way" aria-hidden="true"></div>
+    <ul id="win-chips"></ul>
+    <p id="win-lesson"></p>
+    <button id="next" class="big"></button>
+    <button id="extra" hidden></button>
+    <button id="again">Noch mal spielen</button>
+  </section>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</div>
+
+<script src="js/mirror.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/pieces.js"></script>
+<script src="js/faces.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/ratings.js"></script>
+<script src="js/wood.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/rook-world.js"></script>
+<script src="js/lib/chess.js"></script>
+<script src="js/queen-table.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/judge.js"></script>
+<script src="js/motifs.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/thinker.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/easy.js"></script>
+<script src="js/plans.js"></script>
+<script src="js/threats.js"></script>
+<script src="js/wins.js"></script>
+<script src="js/mission.js"></script>
+<script src="js/patterns.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/basics.js"></script>
+<script src="js/chess-board.js"></script>
+<script src="js/puzzle-game.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/doubt.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/play-game.js"></script>
+<script src="js/review.js"></script>
+<script src="js/lesson-game.js"></script>
+<script src="js/field-game.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/placement.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/install.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

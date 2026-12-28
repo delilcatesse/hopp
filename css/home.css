@@ -1,0 +1,221 @@
+/* Die Bereiche Heute, Reise, Spielen und Profil mit der schwebenden Leiste unten */
+#home-screen { position: relative; height: 100dvh; max-width: 480px; margin: auto; }
+#home-screen > section { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 16px calc(104px + env(safe-area-inset-bottom)); }
+#home-screen > section > * + *, [id^="tab-"] > * + * { margin-top: 18px; }
+#home-screen > section > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 -16px; padding: max(18px, env(safe-area-inset-top)) 16px 10px 22px; pointer-events: none; }
+#home-screen > section > header > :not(h1) { pointer-events: auto; }
+#home-screen > section > header + * { margin-top: 6px; }
+/* Was nach oben rollt, verschwindet weich hinter dem Titel */
+#home-screen > section > header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(var(--shine) 72%, transparent); }
+#home-screen > section:focus { outline: none; }
+.label { margin: 22px 20px -10px; font-size: 17px; font-weight: 600; color: var(--soft); }
+.foot { margin-inline: 20px; font-size: 14px; line-height: 1.35; color: var(--soft); }
+
+/* ---------- Leiste ---------- */
+#home-screen::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--bg) 75%); pointer-events: none; }
+nav { position: absolute; z-index: 3; left: 22px; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); height: 62px; padding: 4px; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 31px; }
+nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 27px; font-size: 11px; font-weight: 600; }
+nav a { position: relative; transition: color .2s; }
+nav [aria-current] { color: var(--link); }
+/* Die Markierung gleitet zum neuen Reiter, der Inhalt kommt aus derselben Richtung nach (--from: -1 links, 1 rechts, 0 nur einblenden) */
+nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc((100% - 8px) / 4); border-radius: 27px; background: var(--on); transform: translateX(calc(100% * var(--tab, 0))); transition: transform .38s cubic-bezier(.3, 1.25, .5, 1); }
+#home-screen > section { animation: enter .26s cubic-bezier(.2, .7, .3, 1); }
+#home-screen > #reise { animation-name: show; }
+@keyframes enter { from { opacity: 0; transform: translateX(calc(var(--from, 0) * 22px)); } }
+@keyframes show { from { opacity: 0; } }
+
+/* ---------- Heute ---------- */
+#now { display: flex; align-items: center; gap: 20px; padding: 20px; }
+#now p { font-size: 15px; line-height: 20px; color: var(--soft); }
+#now h2 { margin: 3px 0 4px; }
+#ring { position: relative; flex: none; width: 112px; }
+#ring > svg { display: block; fill: none; stroke-width: 12; stroke-linecap: round; }
+#ring .track { stroke: var(--track); }
+#ring .part-1 { stroke: #ff9f2e; }
+#ring .part-2 { stroke: #34b659; }
+#ring .part-3 { stroke: #2f8dff; }
+#ring .part-4 { stroke: #a56bff; }
+#ring span { position: absolute; inset: 0; display: grid; place-items: center; }
+[data-mode="dark"] #ring .on-light, :root:not([data-mode="dark"]) #ring .on-dark { display: none; }
+#ring span svg { width: 46px; }
+#steps .done em { color: var(--link); }
+#steps .done em svg { width: 20px; stroke-width: 2.8; }
+#steps .closed { opacity: .62; }
+.group strong { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: #d9342b; color: #fff; font-size: 15px; font-weight: 400; }
+#week { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 18px 0 20px; }
+#week ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#week li { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--soft); background: var(--track); }
+#week .on { color: #fff; background: var(--blue); }
+#week .is-today { box-shadow: 0 0 0 2px var(--link); }
+
+/* ---------- Reise ---------- */
+/* Die Landschaft füllt alles, die Bedienung schwebt als Glas darüber. */
+#home-screen > #reise { padding: 0; overflow: hidden; }
+#home-screen > #reise > * + * { margin: 0; }
+#home-screen:has(#reise:not([hidden]))::after { display: none; }
+#pages { height: 100%; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.page { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.page > svg { display: block; width: 100%; height: 100%; }
+:root:not([data-mode="dark"]) .stars { display: none; }
+#home-screen > #reise > header { position: absolute; inset: 0 0 auto; margin: 0; gap: 10px; padding-left: 16px; pointer-events: none; }
+#home-screen > #reise > header::before { display: none; }
+#place, #story, #sheet { background: var(--glass); box-shadow: var(--glass-edge); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+#reise :is(#place, #story, #sheet, .round), #home-screen:has(#reise:not([hidden])) nav { background: linear-gradient(rgb(255 255 255 / .86), rgb(246 249 253 / .78)); }
+[data-mode="dark"] #reise :is(#place, #story, #sheet, .round), [data-mode="dark"] #home-screen:has(#reise:not([hidden])) nav { background: linear-gradient(rgb(62 78 102 / .66), rgb(32 43 60 / .7)); }
+#place { padding: 5px 20px 6px; border-radius: 24px; text-align: center; }
+#place h1 { font-size: 19px; line-height: 23px; }
+#place p { font-size: 13px; line-height: 16px; color: var(--soft); white-space: nowrap; }
+#home-screen > #reise > #story { position: absolute; left: 50%; top: calc(max(18px, env(safe-area-inset-top)) + 58px); translate: -50% 0; width: max-content; max-width: min(310px, 100% - 32px); padding: 8px 16px; border-radius: 20px; font-size: 14px; line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; }
+#sheet { position: absolute; left: 22px; right: 22px; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px); padding: 0 10px 10px 20px; border-radius: 30px; }
+#sheet > div:last-child { display: flex; align-items: center; gap: 12px; }
+#sheet > div:last-child > span { flex: 1; }
+#sheet b { display: block; font-size: 17px; line-height: 1.2; }
+#sheet-crowns { display: flex; gap: 3px; margin-top: 3px; font-size: 14px; }
+#sheet .go { width: auto; min-width: 104px; min-height: 46px; padding-inline: 18px; }
+#dots { display: flex; justify-content: center; margin-left: -10px; }
+#dots button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; }
+#dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chev); }
+#dots [aria-current]::before { background: var(--ink); }
+.stop { cursor: pointer; }
+.stop:focus { outline: none; }
+.stop .disc { fill: rgb(255 255 255 / .94); stroke: #fff; stroke-width: 1.500; }
+.stop .ring { fill: rgb(255 255 255 / .3); stroke: #fff; stroke-width: 2.500; opacity: 0; }
+.stop[aria-pressed="true"] .ring { opacity: 1; }
+.stop:focus-visible .ring { opacity: 1; stroke: var(--link); }
+.stop text { font: 600 18px var(--font); text-anchor: middle; fill: #15202c; }
+.stop .me { width: 54px; height: 54px; }
+/* Wer die Geschichte erzählt, steht daneben. */
+#home-screen > #reise > #story { display: flex; align-items: center; gap: 11px; padding: 9px 16px 9px 10px; text-align: left; text-wrap: pretty; }
+#story .tile { --size: 42px; }
+[data-mode="dark"] .stop .disc { fill: #2a3a50; stroke: rgb(255 255 255 / .55); }
+[data-mode="dark"] .stop text, .stop.next text { fill: #fff !important; }
+.stop.next .disc { fill: #0b6fe8 !important; stroke: rgb(255 255 255 / .8) !important; }
+.stop.fresh .disc { animation: fresh 2.6s ease-out .25s both; }
+.tick { animation: tick 2.8s cubic-bezier(.2, 1.4, .4, 1) .25s both; transform-box: fill-box; transform-origin: center; }
+.tick circle { fill: #1f9c45; stroke: #fff; stroke-width: 1.500; }
+.tick path { fill: none; stroke: #fff; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes fresh { 0%, 100% { filter: none; } 15%, 60% { filter: drop-shadow(0 0 7px #30c45c) drop-shadow(0 0 14px #30c45c); stroke: #30c45c; stroke-width: 4; } }
+@keyframes tick { 0% { opacity: 0; transform: scale(.2); } 14%, 100% { opacity: 1; transform: none; } }
+/* Die Station wird erst blau, wenn die Figur dort angekommen ist. */
+.stop.coming .disc { fill: rgb(255 255 255 / .94) !important; }
+[data-mode="dark"] .stop.coming .disc { fill: #2a3a50 !important; }
+.stop.coming text { fill: #15202c !important; }
+[data-mode="dark"] .stop.coming text { fill: #fff !important; }
+.stop.coming .me { animation: none; }
+.stop.reached .disc { animation: reached .5s cubic-bezier(.2, 1.7, .4, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes reached { from { transform: scale(.6); } }
+.stop .me { animation: breathe 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes breathe { 50% { transform: scale(1.012, .975); } }
+.stop .gesture { transform-box: fill-box; transform-origin: 50% 100%; }
+.stop .ground { fill: #0b1420; opacity: .2; }
+.ripple { transform-box: fill-box; transform-origin: center; pointer-events: none; }
+/* Hinter der laufenden Figur leuchtet der Weg in ihrer Farbe. */
+.trace { fill: none; stroke-width: 6; stroke-linecap: round; pointer-events: none; }
+.stop.fresh .medal { animation: medal .5s cubic-bezier(.2, 1.7, .4, 1) calc(.45s + var(--n) * .14s) both; transform-box: fill-box; transform-origin: center; }
+@keyframes medal { from { transform: translateY(-9px) scale(0); opacity: 0; } }
+/* Auf niedrigen Bildschirmen braucht der Weg den Platz */
+@media (max-height: 660px) { #home-screen > #reise > #story { display: none; } }
+@media (max-height: 590px) { #dots { display: none; } #sheet { padding-top: 10px; } }
+
+/* ---------- Übersicht der Welten ---------- */
+#welten > header h1 { flex: 1; padding-left: 14px; }
+#welten > header { padding-left: 16px !important; }
+#world-head { display: grid; justify-items: center; gap: 4px; text-align: center; }
+#world-head .tile { --size: 64px; margin-bottom: 8px; }
+#world-head h1 { font-size: 28px; line-height: 34px; }
+#world-head p { font-size: 16px; color: var(--soft); }
+#levels li > :first-child { min-height: 54px; }
+#levels em { gap: 2px; }
+#levels em svg.fill { width: 20px; color: var(--chev); }
+.number { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 15px; font-weight: 600; color: var(--soft); background: var(--track); }
+.now .number { color: #fff; background: var(--blue); }
+#levels .closed { color: var(--soft); }
+
+/* ---------- Profil ---------- */
+#rank { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 15px; padding: 18px 20px; }
+#rank p { font-size: 15px; color: var(--soft); }
+#elo { text-align: right; }
+#elo b { font-size: 28px; line-height: 32px; }
+#rank .bar { grid-column: 1 / -1; margin: 17px 0 9px; }
+#next-rank { grid-column: 1 / -1; line-height: 1.35; }
+#next-rank b { color: var(--ink); }
+#numbers li > :first-child { min-height: 52px; }
+.spark { width: 104px; height: 32px; }
+.spark polyline { fill: none; stroke: var(--link); stroke-width: 2.500; stroke-linecap: round; stroke-linejoin: round; }
+.spark circle { fill: var(--link); }
+#areas li > :first-child { min-height: 58px; }
+#areas li + li > :first-child::before { left: 18px; }
+#areas .bar { flex: none; width: 96px; }
+#areas .weakest .bar span { background: var(--warn); }
+#areas i { margin-left: 6px; font-style: normal; font-weight: 500; }
+#areas .up { color: var(--good); }
+#areas .down { color: var(--bad); }
+#patterns { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+#patterns li { padding: 16px 18px; background: var(--card); border-radius: 26px; box-shadow: var(--card-edge); }
+#patterns p { margin-top: 3px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+#patterns a { display: inline-grid; place-items: center; min-height: 40px; margin-top: 11px; padding: 4px 17px; border-radius: 20px; font-size: 16px; font-weight: 600; color: var(--link); background: var(--segment); }
+#patterns .empty { padding: 0; background: none; box-shadow: none; text-align: center; }
+#patterns .empty a { margin: 4px 0 0; }
+.bars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 12px; margin-top: 11px; font-size: 14px; }
+.result { flex: none; width: 8px; height: 34px; border-radius: 4px; background: var(--chev); }
+.won { background: #30b454; }
+.lost { background: #e8413a; }
+#game-list li + li > :first-child::before { left: 39px; }
+#game-list em { display: block; text-align: right; font-size: 15px; }
+#game-list small { font-size: 14px; }
+#game-list:empty { display: none; }
+
+/* ---------- Spielen ---------- */
+/* Alles, was zur Partie gegen Knurr gehört, steht in einer Karte. */
+#versus { display: grid; padding: 18px 16px 16px; }
+#versus h3 { margin: 16px 4px 7px; font-size: 15px; font-weight: 500; color: var(--soft); }
+#versus .go { margin-top: 18px; }
+#versus .go.second { background: var(--on); color: var(--link) !important; box-shadow: none; }
+#opponent { display: flex; align-items: center; gap: 15px; padding: 0 4px; }
+#goal { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; font-size: 14px; line-height: 1.25; color: var(--soft); }
+#goal span { text-wrap: balance; }
+#goal svg { flex: none; width: 16px; height: 16px; color: var(--good); }
+#resume-game { display: flex; align-items: center; gap: 13px; padding: 12px 14px; }
+#resume-game > :nth-child(2) { flex: 1; }
+#resume-game :is(b, small) { display: block; }
+#resume-game b { font-size: 17px; font-weight: 600; }
+#resume-game small { font-size: 15px; color: var(--soft); }
+#resume-game .go { width: auto; min-height: 44px; padding-inline: 20px; font-style: normal; }
+#resume-face { flex: none; width: 46px; height: 46px; }
+.is-big #side button > :is(svg, .split) { display: none; }
+@media (max-width: 340px) { #side button > :is(svg, .split) { display: none; } }
+.sliding { position: relative; }
+.sliding .thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc((100% - 6px) / var(--count)); min-height: 0; padding: 0; border-radius: 19px; background: var(--segment); box-shadow: 0 2px 8px rgb(20 40 70 / .13); transform: translateX(calc(var(--at) * 100%)); transition: transform .42s cubic-bezier(.5, .05, .15, 1); }
+.sliding button { position: relative; background: none !important; box-shadow: none !important; }
+#says b { display: block; font-size: 21px; line-height: 1.25; }
+#says small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.25; color: var(--soft); }
+/* Schräg geteilt: oben links die eine Farbe, unten rechts die andere */
+#knurr { position: relative; flex: none; width: 72px; height: 72px; filter: drop-shadow(0 4px 7px rgb(20 45 80 / .2)); }
+#knurr > span { position: absolute; inset: 0; }
+#knurr.split > :first-child { clip-path: polygon(0 0, 71% 0, 29% 100%, 0 100%); }
+#knurr.split > :last-child { clip-path: polygon(71.600% 0, 100% 0, 100% 100%, 29.600% 100%); }
+#side .split { position: relative; display: block; }
+#side .split svg { clip-path: polygon(0 0, 71% 0, 29% 100%, 0 100%); }
+#side .split svg + svg { position: absolute; inset: 0; clip-path: polygon(71.600% 0, 100% 0, 100% 100%, 29.600% 100%); }
+#strength button { font-size: 15px; padding-inline: 0; }
+#elo-choice { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 0 6px; }
+#elo-choice small { font-size: 13px; color: var(--soft); }
+#elo-slider { flex: 1; height: 44px; margin: 0; accent-color: var(--blue); }
+
+@media (max-width: 375px) {
+  #ring { width: 92px; }
+  #now { gap: 14px; padding: 16px; }
+  #week { padding-inline: 16px 12px; }
+  #week ol { gap: 4px; }
+  #strength button { font-size: 14px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #home-screen { max-width: 640px; }
+  nav { left: calc(50% - 173px); right: calc(50% - 173px); height: 50px; bottom: 10px; }
+  nav a { flex-direction: row; gap: 5px; }
+  nav svg.fill { width: 20px; }
+  /* Quer: der Weg ist höher als der Bildschirm und lässt sich nach oben schieben */
+  .page { overflow-y: auto; }
+  .page > svg { height: auto; aspect-ratio: 390 / 770; }
+  #sheet { left: auto; right: 16px; bottom: 70px; width: 300px; }
+}
