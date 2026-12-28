@@ -579,6 +579,10 @@
     }
   }
 
+  // iPhones beachten die Angabe im Kopf der Seite nicht immer, darum hier noch einmal: kein Zoomen
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+
   window.addEventListener("hashchange", route);
   route();
 

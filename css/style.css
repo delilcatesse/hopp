@@ -58,6 +58,9 @@ h2 { font-size: 22px; line-height: 1.2; font-weight: 700; }
 b { font-weight: 600; }
 a { color: inherit; text-decoration: none; }
 
+/* Kein Zoomen mit zwei Fingern oder Doppeltipp, Wischen und Rollen bleiben. (Größer geht es in den Einstellungen.) */
+html { touch-action: pan-x pan-y; }
+
 /* ---------- Bausteine ---------- */
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border: 0; background: none; }
 :is(button, a, input, textarea):focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
