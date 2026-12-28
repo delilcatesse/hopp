@@ -58,7 +58,8 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
 .page > svg { display: block; width: 100%; height: 100%; }
 :root:not([data-mode="dark"]) .stars { display: none; }
 #home-screen > #reise > header { position: absolute; inset: 0 0 auto; margin: 0; gap: 10px; padding-left: 16px; pointer-events: none; }
-#home-screen > #reise > header::before { display: none; }
+/* Auch der Himmel beginnt oben in dieser Farbe, wie Dunst. */
+#home-screen > #reise > header::before { display: block; inset: 0 0 auto; height: 74px; background: linear-gradient(var(--shine) 8%, transparent); }
 #place, #story, #sheet { background: var(--glass); box-shadow: var(--glass-edge); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
 #reise :is(#place, #story, #sheet, .round), #home-screen:has(#reise:not([hidden])) nav { background: linear-gradient(rgb(255 255 255 / .86), rgb(246 249 253 / .78)); }
 [data-mode="dark"] #reise :is(#place, #story, #sheet, .round), [data-mode="dark"] #home-screen:has(#reise:not([hidden])) nav { background: linear-gradient(rgb(62 78 102 / .66), rgb(32 43 60 / .7)); }
