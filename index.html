@@ -155,6 +155,7 @@
   <div id="frame"><div id="ranks" aria-hidden="true"></div><div id="board"><div id="squares"></div><div id="pieces"></div><svg id="arrows" aria-hidden="true"></svg><div id="promotion" hidden></div></div><div id="files" aria-hidden="true"></div></div>
   <div id="seat-w" class="seat" role="group" hidden></div>
   <div id="status"><span id="my-side" hidden></span><p id="moves"></p></div>
+  <button id="ledger" hidden></button>
   <footer id="tools">
     <div><button id="undo"></button><button id="restart"></button></div>
     <button id="hint"><i data-fill="bulb"></i>Tipp</button>
@@ -168,7 +169,17 @@
     <div id="settings-list"></div>
     <div id="settings-look" class="segments" role="group" aria-label="Aussehen"></div>
     <div id="settings-board" class="boards card" role="group" aria-label="Brettfarbe"></div>
+    <button type="button" id="worth-open" class="more">Was sind die Figuren wert?</button>
     <button type="button" id="intro-again" class="more">Einführung noch mal ansehen</button>
+  </form>
+</dialog>
+<dialog id="worth" aria-labelledby="worth-title">
+  <form method="dialog">
+    <h2 id="worth-title">Was ist wie viel wert?</h2>
+    <p>Gerechnet wird in Bauern.</p>
+    <ul id="worth-list"></ul>
+    <p>Ein Tausch lohnt sich, wenn du mehr bekommst, als du gibst: Springer (3) für Turm (5) ist ein gutes Geschäft.</p>
+    <button class="big" autofocus>Verstanden</button>
   </form>
 </dialog>
 <dialog id="backup" aria-labelledby="backup-title">
@@ -286,6 +297,7 @@
 <script src="js/worlds.js"></script>
 <script src="js/basics.js"></script>
 <script src="js/chess-board.js"></script>
+<script src="js/worth.js"></script>
 <script src="js/puzzle-game.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/planner.js"></script>

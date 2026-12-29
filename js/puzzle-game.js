@@ -27,7 +27,7 @@ const PuzzleGame = (() => {
     skewer: "Greif die vordere Figur an. Wenn sie flieht, ist die hintere dran.",
     discovered: "Such deine Figur, die einer Dame, einem Turm oder Läufer im Weg steht.",
     defend: "Stell dir vor, Knurr wäre am Zug. Was würde er schlagen, oder wo würde er mattsetzen?",
-    trade: "Bauer 1, Springer und Läufer 3, Turm 5, Dame 9. Wer kann etwas Wertvolleres schlagen?",
+    trade: "Was gibst du, was bekommst du? Bauer 1, Springer und Läufer 3, Turm 5, Dame 9.",
     improve: "Zähl bei Springern und Läufern die Felder, die sie sehen. Wer sieht fast nichts?",
     file: "Such eine Linie ohne eigenen Bauern, oder schau auf die siebte Reihe.",
     outpost: "Das Feld sollte ein eigener Bauer beschützen, und daneben darf kein gegnerischer Bauer mehr kommen.",
@@ -146,7 +146,11 @@ const PuzzleGame = (() => {
       Stage.tools({ status: `${round === "show" ? "Beispiel" : "Aufgabe"} ${index + 1} von ${level.total || tasks.length}${asking ? " · Erst schauen" : ""}`, undo: asking ? !busy : null, undoLabel: SAFE, answer: asking, restart: level.test || asking ? null : !busy, hint: round === "show" || level.test ? null : !busy });
     }
 
+    // Bei Tausch-Aufgaben steht unter dem Brett, was der Zug kostet und was er bringt.
+    const bill = (moves, chess) => { if (level.count || task().motif === "trade") Worth.bill(moves, chess); };
+
     function load() {
+      Worth.hide();
       step = 0;
       watch?.();
       watch = Journal.stopwatch();
@@ -182,6 +186,7 @@ const PuzzleGame = (() => {
       const text = describe(task(), step, board.chess, after, after.move(solution.san));
       board.mark(helpMarks());
       const idea = step === 0 && Motifs.analyse(task().motif, board.chess, after, solution);
+      bill([...board.chess.history({ verbose: true }), solution], after);
       if (idea?.zone) board.mark({ reach: new Set(idea.zone.map(toSquare)) });
       board.select(solution.from);
       board.mark({ hint: solution.to });
@@ -379,6 +384,7 @@ const PuzzleGame = (() => {
     }
 
     function solved() {
+      if (!level.test) bill(board.chess.history({ verbose: true }), board.chess);
       const seconds = watch();
       if (round !== "show") {
         const topic = task().topic || world.id;

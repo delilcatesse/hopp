@@ -31,6 +31,7 @@ const RULE_LEVELS = [
   {
     id: "regeln-2",
     name: "Was ist mehr wert?",
+    card: true,
     text: "Nicht jede Figur ist gleich stark: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9.",
     question: "Du kannst zwei Figuren schlagen. Welche bringt mehr?",
     meh: "Das geht auch. Aber eine andere Figur ist mehr wert, oder sie steht ohne Schutz da.",

@@ -609,6 +609,7 @@
       return;
     }
     const at = Progress.lessonAt(level.id); // angefangen: dort weitermachen
+    if (level.card && !at && !again) Worth.open();
     if (level.recipe) Lesson.open(world, level, again ? 2 : at?.round);
     else if (level.play) PlayGame.open(world, level);
     else PuzzleGame.open(world, level, again ? "alone" : at?.round, at);
@@ -618,7 +619,7 @@
     if (level.map) RookWorld.openLevel(level);
     else if (level.fields) FieldGame.open(level);
     else if (level.play) PlayGame.open(BASICS, level);
-    else { const at = Progress.lessonAt(level.id); PuzzleGame.open(BASICS, level, at?.round, at); }
+    else { const at = Progress.lessonAt(level.id); if (level.card && !at) Worth.open(); PuzzleGame.open(BASICS, level, at?.round, at); }
   }
 
   function route() {

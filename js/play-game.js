@@ -154,6 +154,7 @@ const PlayGame = (() => {
     }
 
     function draw() {
+      Worth.prey(board.chess);
       if (easy && !busy) board.mark({ danger: Settings.on("danger") ? new Set(inDanger(board.chess)) : null });
       board.draw();
       Stage.tools({ status: `Zug ${past.length + 1}${mission && missionState !== "failed" ? ` · ${missionState === "done" ? "Auftrag geschafft!" : `Auftrag: ${mission.short}`}` : ""}`, undo: level.measure ? null : !busy && past.length > 0, restart: !busy && past.length > 0, hint: level.measure ? null : !busy, restartLabel: level.free ? "Aufgeben" : "Neu" });

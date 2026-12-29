@@ -100,7 +100,7 @@ const Intro = (() => {
   };
   function explain(place) {
     const tip = TIPS[place];
-    if (!tip || $("ask").open || !Progress.firstTime(place)) return; // nie zwei Fenster übereinander
+    if (!tip || $("ask").open || $("worth").open || !Progress.firstTime(place)) return; // nie zwei Fenster übereinander
     $("coach-tile").innerHTML = Icons.tile(...tip.tile);
     $("coach-title").textContent = tip.title;
     $("coach-text").textContent = tip.text;

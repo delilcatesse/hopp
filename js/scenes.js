@@ -100,7 +100,7 @@ const Scenes = (() => {
       ${k.house(320, 292, 0.84)}${k.house(56, 330, 0.95)}
       ${k.hill("M-20 408q120-62 240-34t190-30", 0.5)}${k.tree(52, 420, 74, 0.5)}${k.tree(346, 394, 84, 0.5)}${k.tree(318, 402, 52, 0.4)}
       ${k.hill("M-20 520q120-58 230-32t200-22", 0.76)}${road}
-      ${k.tree(346, 578, 108, 0.95)}${market(k, 50, 520)}${many([[196, 530, 1], [214, 544, 0.8], [178, 548, 0.7], [308, 470, 0.8], [150, 446, 0.8], [166, 452, 0.6]], flower)}`;
+      ${k.tree(346, 578, 108, 0.95)}${market(k, 50, 520)}${many([[60, 562, 1], [78, 574, 0.8], [44, 578, 0.7], [312, 484, 0.8], [322, 442, 0.8], [336, 448, 0.6]], flower)}`;
   };
   // Marktstand mit gestreiftem Dach
   const market = (k, x, y) => {
@@ -210,7 +210,7 @@ const Scenes = (() => {
   const dark = (sky, rest) => ({ night: true, sky: [TOP[1], sky], sun: SUN[1], wall: WALL[1], lit: LIT[1], roof: RED[1], ...rest });
 
   const list = [
-    { id: "wert", top: [260, 176], place: "Das Dorf", draw: village, path: [[120, 520], [262, 462], [138, 392], [238, 322]],
+    { id: "wert", top: [260, 176], place: "Das Dorf", draw: village, path: [[248, 550], [122, 500], [262, 446], [130, 388], [238, 322]],
       light: day("#e2f2e6", { far: "#e0f1c4", near: "#6fb763", leaf: [["#cde9a6", "#a3d183"], ["#8fd070", "#3f9a55"]], roof2: ["#8fb4e6", "#4f7cc4"], pop: ["#ffd76a", "#f0a92e"], shade: "#1f4a2c" }),
       dark: dark("#2c5247", { far: "#305443", near: "#0f2419", leaf: [["#4d8060", "#335c47"], ["#36704a", "#143a26"]], roof2: ["#6a8abb", "#34507f"], pop: ["#f2c862", "#c48a2a"], shade: "#030a06", road: ["#8db59a", "#5f8a70"] }) },
     { id: "taktik", top: [204, 186], place: "Der Wald", draw: forest, path: [[265, 530], [125, 440], [262, 350], [150, 280]],

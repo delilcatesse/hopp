@@ -306,6 +306,40 @@ svg.face[data-mood="denkt"] .k-eyes { animation: ponder 2.4s ease-in-out .5s inf
 #hint { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 120px; min-height: 60px; border-radius: 30px; background: var(--blue); color: #fff; font-weight: 600; box-shadow: inset 0 1px .5px rgb(255 255 255 / .5), 0 10px 26px rgb(0 60 150 / .25); }
 #tools > div[hidden] + #hint { flex: 1; }
 #hint svg { width: 21px; }
+/* Die Rechnung: Was kostet es, was bringt es? In Partien: was schon geschlagen ist */
+#ledger { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: min(420px, 100% - 32px); min-height: 46px; padding: 4px 8px 4px 16px; border-radius: 23px; background: var(--on); color: var(--ink); }
+#ledger[hidden] { display: none; }
+#ledger > span { display: flex; align-items: center; min-width: 0; font-size: 16px; }
+#ledger small { flex: none; margin-right: 6px; font-size: 13px; color: var(--soft); }
+#ledger i { flex: 0 1 17px; min-width: 4px; height: 21px; }
+#ledger i svg { width: 19px; height: 21px; color: var(--ink); }
+#ledger b { margin-left: 5px; }
+#ledger em { flex: none; min-width: 44px; padding: 5px 9px; border-radius: 16px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; background: var(--on); }
+#ledger .up { color: var(--good); }
+#ledger .down { color: var(--bad); }
+.duel #ledger { display: none; }
+@media (max-height: 719px) { #ledger { display: none; } } /* da ist kein Platz, die Zahlen stehen auch im Text */
+#worth-list { margin: 10px 0; padding: 0; list-style: none; text-align: left; }
+#worth-list li { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+#worth-list li + li { border-top: 1px solid var(--track); }
+#worth-list li > svg { flex: none; width: 34px; height: 38px; }
+#worth-list li > span { flex: 1; min-width: 0; }
+#worth-list b { display: block; line-height: 1.2; }
+#worth-list strong { font-size: 19px; }
+#worth-list li:last-child strong { font-size: 15px; }
+@media (max-height: 640px) {
+  #worth { padding: 14px 18px; }
+  #worth p { display: none; }
+  #worth-list { margin: 4px 0 8px; }
+  #worth-list li { min-height: 42px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #worth { width: min(620px, 100vw - 40px); }
+  #worth-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  #worth-list li:nth-child(2) { border-top: 0; }
+}
+.pawns { display: flex; color: var(--link); }
+.pawns svg { width: 14px; height: 15px; }
 #go-on { display: flex; gap: 10px; margin-top: auto; max-width: 420px !important; }
 #go-on:has(#proceed[hidden]) { display: none; }
 #go-on button { flex: 1; min-height: 60px; padding: 6px 12px; border-radius: 30px; line-height: 1.15; font-weight: 600; }
