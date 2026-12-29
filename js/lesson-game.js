@@ -147,6 +147,7 @@ const Lesson = (() => {
   }
 
   function open(world, level, round = 0) {
+    Progress.keepLesson(level.id, { round, index: 0 });
     const kind = level.recipe;
     let past = [];      // Stellungen vor jedem Zug, für "Zug zurück"
     let last = null;    // Knurrs letzter Zug
@@ -333,6 +334,7 @@ const Lesson = (() => {
     }
 
     function finish() {
+      Progress.keepLesson(level.id, null);
       const moves = past.length;
       const next = levelAfter(world, level);
       Stage.win({

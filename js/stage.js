@@ -280,6 +280,8 @@ const Stage = (() => {
     return travels.length > 0;
   }
   // Schachmatt: eine Welle vom König aus
+  // Alle eigenen Figuren heben sich kurz: Eine davon darf man antippen.
+  const offerOwn = () => { for (const own of $("pieces").querySelectorAll(".own")) Effects.offer(own.firstElementChild); };
   const flinch = (key) => Effects.flinch(piece(key)?.firstElementChild, landing());
   const wave = (s) => Effects.wave($("board"), middle(s), landing());
 
@@ -324,18 +326,21 @@ const Stage = (() => {
   }
 
   // true = an, false = ausgegraut, null = versteckt
-  function tools({ status, undo, restart, hint, undoLabel = "Zug zurück", restartLabel = "Neu" }) {
+  function tools({ status, undo, restart, hint, answer = false, undoLabel = "Zug zurück", restartLabel = "Neu" }) {
     $("moves").textContent = status;
     Journal.at(status);
     label("undo", undoLabel);
     label("restart", restartLabel);
+    $("tools").classList.toggle("answer", answer);
+    $("undo").classList.remove("pointed");
     for (const [id, value] of Object.entries({ undo, restart, hint })) {
       $(id).hidden = value === null;
       $(id).disabled = value === false;
     }
     $("undo").parentElement.hidden = undo === null && restart === null;
   }
-  const SYMBOLS = { "Zug zurück": Icons.line("undo"), "Neu": Icons.line("redo"), "Aufgeben": Icons.fill("flag") };
+  const pointAt = (id) => $(id).classList.add("pointed"); // bis zur nächsten Aufgabe
+  const SYMBOLS = { "Nein, alles sicher": Icons.fill("shield"), "Zug zurück": Icons.line("undo"), "Neu": Icons.line("redo"), "Aufgeben": Icons.fill("flag") };
   function label(id, text) {
     $(id).innerHTML = `${SYMBOLS[text] || Icons.line("check")}<span>${text}</span>`;
   }
@@ -671,5 +676,5 @@ const Stage = (() => {
   const choice = () => ({ side: save.side, power: save.power, elo: save.elo });
   function choose(changes) { Object.assign(save, changes); store(); }
 
-  return { mood, seats, tell, allCrowns: () => save.crowns, crownsOf, choice, choose, setSide, isFlipped: () => flipped, open, close, sameRound, say, squares, pieces, landing, wave, flinch, feastOf, arrows, piece, shake, praise, tools, pause, ask, decide, proceed, win };
+  return { mood, seats, tell, allCrowns: () => save.crowns, crownsOf, choice, choose, setSide, isFlipped: () => flipped, open, close, sameRound, say, squares, pieces, landing, wave, flinch, offerOwn, pointAt, feastOf, arrows, piece, shake, praise, tools, pause, ask, decide, proceed, win };
 })();

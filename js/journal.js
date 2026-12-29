@@ -6,7 +6,7 @@
 const Journal = (() => {
   const KEY = "schach-abenteuer-tagebuch";
   const LIMIT = 4000; // Zeilen
-  const VERSION = "2026-12-29 6a7f3a2"; // setzt tools/make-public.sh ein
+  const VERSION = "2026-12-29 add0159"; // setzt tools/make-public.sh ein
   // on = will Messpartien (zwei pro Woche ohne Hilfe). Geschrieben wird unabhängig davon.
   let data = { on: false, since: null, start: null, lines: [], frame: "", open: null };
   try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* noch keins */ }
@@ -29,7 +29,7 @@ const Journal = (() => {
   const frame = () => {
     const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     const device = `${/iPhone|iPad|Android/.exec(navigator.userAgent)?.[0] || "Computer"} ${innerWidth < innerHeight ? `${innerWidth}x${innerHeight}` : "quer"} ${installed ? "App" : "Browser"}`;
-    return [VERSION.startsWith("{") ? "Entwurf" : `Version $2026-12-29 6a7f3a2`, device, `An: ${Settings.listed().join(" ") || "-"}`].join(" | ");
+    return [VERSION.startsWith("{") ? "Entwurf" : `Version $2026-12-29 add0159`, device, `An: ${Settings.listed().join(" ") || "-"}`].join(" | ");
   };
 
   // ---------- Mittendrin verlassen ----------

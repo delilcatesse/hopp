@@ -1,6 +1,7 @@
 // Level mit Aufgaben in bis zu drei Runden: Zeigen, Üben (mit Fragen) und Allein.
 // Nach einem Fehler zeigt Knurr seine Antwort, danach steht alles wieder wie vorher.
 const PuzzleGame = (() => {
+  const SAFE = "Nein, alles sicher"; // Antwort auf „Ist eine deiner Figuren in Gefahr?“
   const ROUNDS = { show: "Zeigen", ask: "Üben", alone: "Allein" };
   const { MINE, WHOM } = Motifs;
 
@@ -79,7 +80,8 @@ const PuzzleGame = (() => {
   }
 
   // done(misses) wird statt des Siegerfensters gerufen (für die Tagesrunde).
-  function open(world, level, wanted) {
+  // from = gemerkte Stelle aus Progress.lessonAt, sonst beginnt die Runde vorn.
+  function open(world, level, wanted, from) {
     const rounds = Object.keys(ROUNDS).filter((name) => level[name]);
     const round = wanted || rounds[0];
     const tasks = level[round];
@@ -94,7 +96,11 @@ const PuzzleGame = (() => {
     let shown = false;   // wurde der Zug dieser Aufgabe schon verraten?
     let carried = 0;     // Fehler aus der Zeit vor dem Unterbrechen oder "Neu"
     if (level.resume) ({ index, misses, taskMisses: carried } = level.resume);
-    const remember = () => level.onStep?.({ index, misses, taskMisses });
+    if (from?.round === round && from.index < tasks.length) ({ index, misses, taskMisses: carried } = from);
+    // Die Tagesrunde merkt sich selbst, wo man war. Bei Lektionen macht es der Lernstand.
+    const isLesson = !level.onStep && !level.test && !level.whole;
+    const keep = (state) => { if (level.onStep) level.onStep(state); else if (isLesson) Progress.keepLesson(level.id, { round, ...state }); };
+    const remember = () => keep({ index, misses, taskMisses });
     let busy = false;
     let board = null;
     let solution = null; // der erwartete Zug
@@ -136,7 +142,8 @@ const PuzzleGame = (() => {
     }
 
     function status() {
-      Stage.tools({ status: `${round === "show" ? "Beispiel" : "Aufgabe"} ${index + 1} von ${level.total || tasks.length}`, undo: looking && round !== "show" ? !busy : null, undoLabel: "Nichts droht", restart: level.test ? null : !busy, hint: round === "show" || level.test ? null : !busy });
+      const asking = looking && round !== "show"; // Hier wird geantwortet, nicht gezogen: Links steht dann nur die zweite Antwort, groß
+      Stage.tools({ status: `${round === "show" ? "Beispiel" : "Aufgabe"} ${index + 1} von ${level.total || tasks.length}${asking ? " · Erst schauen" : ""}`, undo: asking ? !busy : null, undoLabel: SAFE, answer: asking, restart: level.test || asking ? null : !busy, hint: round === "show" || level.test ? null : !busy });
     }
 
     function load() {
@@ -219,6 +226,17 @@ const PuzzleGame = (() => {
       });
     }
 
+    // Wer daneben tippt oder schon ziehen will, bekommt eine Erklärung. Ein Fehler ist das nicht.
+    function notYet() {
+      Stage.say(`Noch nicht ziehen! Tipp die Figur an, die in Gefahr ist. Ist alles gut, tipp unten auf „${SAFE}“.`);
+      Stage.offerOwn();
+    }
+    // Nichts in Gefahr: Dann zeigt die Hilfe auf den Knopf, sonst sucht man auf dem Brett ewig weiter.
+    function showSafe() {
+      Stage.say(`Deine Figuren sind alle gut genug beschützt. Tipp unten auf „${SAFE}“!`);
+      Stage.pointAt("undo");
+    }
+
     // Die Antwort auf "Was droht?": eine eigene Figur oder null für "Nichts droht"
     function answerThreat(square) {
       const { threat } = task();
@@ -245,7 +263,9 @@ const PuzzleGame = (() => {
         Stage.say(!attacked ? `${MINE[piece.type]} auf ${square} wird gerade gar nicht angegriffen. Schau weiter!`
           : piece.type === "k" ? "Dein König steht gerade nicht vor dem Matt. Schau weiter!" : `${MINE[piece.type]} auf ${square} wird angegriffen, aber der Tausch lohnt sich für Knurr nicht. Schau weiter!`, "denkt");
       }
-      if (taskMisses >= 2 && threat !== null) { showThreat(); board.draw(); } // Hilfe wächst mit den Fehlern
+      // Hilfe wächst mit den Fehlern
+      if (taskMisses >= 2 && threat !== null) { showThreat(); board.draw(); }
+      if (taskMisses >= 2 && threat === null) showSafe();
     }
 
     // Vor jeder Aufgabe: Welche Farbe hat man? Die eigenen Figuren stehen immer unten.
@@ -254,9 +274,10 @@ const PuzzleGame = (() => {
     function question(reply) {
       const t = task();
       if (looking) {
-        Stage.say(`${yourColor()}${lastMove()} Was ist in Gefahr? Tipp die Figur an, oder „Nichts droht“.`);
+        Stage.say(`Erst nur schauen! ${lastMove()} Ist eine deiner Figuren in Gefahr? Tipp sie an.`);
         board.draw();
         status();
+        Stage.offerOwn();
         return;
       }
       if (round === "ask") board.mark(helpMarks());
@@ -367,8 +388,9 @@ const PuzzleGame = (() => {
         else Progress.note(keyOf(), topic, taskMisses, task().rating, round !== "ask");
       }
       const last = index + 1 === tasks.length;
-      if (!last) level.onStep?.({ index: index + 1, misses, taskMisses: 0 });
       const next = rounds[rounds.indexOf(round) + 1];
+      if (!last) keep({ index: index + 1, misses, taskMisses: 0 });
+      else if (next && isLesson) keep({ round: next, index: 0, misses: 0, taskMisses: 0 });
       const label = !last ? (round === "show" ? "Nächstes Beispiel" : "Nächste Aufgabe") : next ? `Weiter zu „${ROUNDS[next]}“` : "Fertig!";
       Stage.proceed(label, () => {
         if (!last) { index++; load(); }
@@ -385,7 +407,7 @@ const PuzzleGame = (() => {
         taskMisses = Math.max(taskMisses, hintStep > 1 ? 1 : 0);
         if (hintStep === 1) Stage.say(task().last ? "Fang mit Knurrs letztem Zug an: Wen greift die Figur jetzt an? Zähl dann deine Beschützer."
           : "Prüf zuerst deinen König: Hätte Knurr ein Schach, auf das du keine Antwort hast? Dann deine Figuren.");
-        else if (task().threat === null) Stage.say("Zähl nach: Jede angegriffene Figur von dir ist genug beschützt.");
+        else if (task().threat === null) showSafe();
         else { showThreat(); Stage.say("Folge dem Pfeil: Dort will Knurr hin."); board.draw(); }
         return;
       }
@@ -410,6 +432,7 @@ const PuzzleGame = (() => {
     }
 
     function finish() {
+      if (isLesson) Progress.keepLesson(level.id, null);
       Journal.done();
       if (level.test) { level.onFinish(); return; }
       // Der Beweis ist nicht gelungen: das ganze Level, ohne Vorwurf
@@ -440,8 +463,13 @@ const PuzzleGame = (() => {
         if (busy) return;
         if (!looking) board.tap(s);
         else if (board.tokenAt(toName(s))?.color === "w") answerThreat(toName(s));
+        else notYet();
       },
-      grab: (s) => (busy || looking ? null : board.grab(s)),
+      grab(s) {
+        if (busy) return null;
+        if (looking) { notYet(); return null; }
+        return board.grab(s);
+      },
       undo() { if (!busy && looking) answerThreat(null); },
       // In der Tagesrunde beginnt nur die Aufgabe neu, nicht die ganze Runde.
       restart() { if (level.onStep && $("win").hidden) { carried = taskMisses; load(); } else open(world, level.onStep ? { ...level, resume: null } : level, round); },

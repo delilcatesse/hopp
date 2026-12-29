@@ -358,6 +358,21 @@ const Progress = (() => {
   }
   function restartIntro() { data.tips = []; store(); }
 
+  // ---------- Angefangene Lektionen ----------
+  // Merkt sich Runde und Aufgabe, damit man später dort weitermacht. Nach einer Woche beginnt sie wieder vorn.
+  const FRESH_DAYS = 7;
+  function keepLesson(id, state) {
+    data.lessons = Object.fromEntries(Object.entries(data.lessons || {}).filter(([key, l]) => key !== id && today() - l.day < FRESH_DAYS));
+    if (state) data.lessons[id] = { ...state, day: today() };
+    store();
+  }
+  // Liefert { round, index, … } oder null, wenn man ohnehin ganz am Anfang wäre
+  function lessonAt(id) {
+    const at = data.lessons?.[id];
+    if (!at || today() - at.day >= FRESH_DAYS) return null;
+    return at.index || (at.round !== 0 && at.round !== "show") ? at : null;
+  }
+
   // ---------- Messpartien ----------
   // Zwei pro Woche ohne Hilfe gegen immer denselben Knurr, damit man Fortschritt wirklich vergleichen kann.
   const MEASURES = 2;
@@ -418,5 +433,5 @@ const Progress = (() => {
     } catch { return null; }
   }
 
-  return { chance, noteMateGap, knows, proof, isNew, begin, start, firstTime, restartIntro, everything, lesson, learnedToday, levelDone, levelDue, measureLeft, measured: () => measured().length, MEASURES, ratingOf, backup, readBackup, note, areas, profile, warns, asks, mission, missionDone, rate, rating: () => data.rating, played, week, gameOver, keepGame, setReplay, running, roundDone, addOwn, own: () => data.own, skill: () => data.skill, lastGame, findGame, games: () => games, storeGames, replay: () => data.replay, openDaily, dailyTasks, doneToday: () => data.daily === String(today()), isToday: (date) => Math.floor((date - new Date(date).getTimezoneOffset() * 60000) / 86400000) === today(), weakCount: () => Object.keys(data.weak).filter(isDue).length };
+  return { keepLesson, lessonAt, chance, noteMateGap, knows, proof, isNew, begin, start, firstTime, restartIntro, everything, lesson, learnedToday, levelDone, levelDue, measureLeft, measured: () => measured().length, MEASURES, ratingOf, backup, readBackup, note, areas, profile, warns, asks, mission, missionDone, rate, rating: () => data.rating, played, week, gameOver, keepGame, setReplay, running, roundDone, addOwn, own: () => data.own, skill: () => data.skill, lastGame, findGame, games: () => games, storeGames, replay: () => data.replay, openDaily, dailyTasks, doneToday: () => data.daily === String(today()), isToday: (date) => Math.floor((date - new Date(date).getTimezoneOffset() * 60000) / 86400000) === today(), weakCount: () => Object.keys(data.weak).filter(isDue).length };
 })();

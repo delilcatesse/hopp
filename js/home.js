@@ -35,14 +35,16 @@
       ];
     }
     const learned = Progress.learnedToday();
+    const at = learn && !learned && Progress.lessonAt(learn.level.id);
     const lessonWorld = learn && worldOf(learn.level);
     const measuring = Progress.running("messen");
     const measure = !running && (measuring || (Journal.measuring() && Progress.measureLeft() > 0));
     return [
       { name: "Tagesrunde", picture: Icons.tile("orange", "puzzle"), share: solved / 6, href: "#runde", done: Progress.doneToday() && !solved, go: solved ? "Tagesrunde weitermachen" : "Tagesrunde starten",
         text: solved ? `${solved} von 6 geschafft` : Progress.doneToday() ? "6 Aufgaben geschafft" : weak ? `6 Aufgaben, ${weak} zum Wiederholen` : "6 gemischte Aufgaben" },
-      ...(learn || learned ? [{ name: learn?.kind === "refresh" && !learned ? "Auffrischen" : "Lernen", picture: Icons.tile("green", "spark"), share: 0, done: learned, href: learn ? `#${learn.level.id}` : "#reise",
-        go: learn?.kind === "refresh" ? "Auffrischen" : "Level starten", text: learned ? "Heute etwas gelernt" : `${learn.level.name} · ${lessonWorld.title}` }] : []),
+      ...(learn || learned ? [{ name: learn?.kind === "refresh" && !learned ? "Auffrischen" : "Lernen", picture: Icons.tile("green", "spark"), share: at ? 0.4 : 0, done: learned, href: learn ? `#${learn.level.id}` : "#reise",
+        title: at && learn.level.name, go: at ? "Level weitermachen" : learn?.kind === "refresh" ? "Auffrischen" : "Level starten",
+        text: learned ? "Heute etwas gelernt" : at ? `Weiter bei „${whereAt(at)}“` : `${learn.level.name} · ${lessonWorld.title}` }] : []),
       measure ? { name: "Messpartie", picture: Icons.tile("blue", "chart"), share: measuring ? Math.min(0.9, 0.1 + measuring.moves / 40) : 0, done: played && !measuring, href: "#messen",
         title: measuring && "Deine Messpartie läuft", go: measuring ? "Messpartie weiterspielen" : "Messpartie spielen",
         text: measuring ? `Weiter bei Zug ${measuring.moves + 1}` : `Ohne Hilfe, noch ${Progress.measureLeft()} diese Woche` }
@@ -52,6 +54,7 @@
         text: waiting ? "Deine letzte Partie wartet" : played ? "Aus Fehlern gelernt" : "Kommt nach deiner Partie" },
     ];
   }
+  const whereAt = ({ round }) => ({ show: "Zeigen", ask: "Üben", alone: "Allein" })[round] || ["Zeigen", "Üben", "Allein"][round];
   // Ein Ring mit einem Abschnitt pro Schritt. Was seit dem letzten Blick dazugekommen ist, läuft sichtbar hinein.
   let ringBefore = null; // { day, parts: { Name des Schritts: Anteil } }
   function drawRing(steps) {
@@ -101,7 +104,7 @@
     // Der Weg für heute: wiederholen, lernen, spielen, zurückschauen. Der große Knopf führt zum nächsten Schritt.
     const steps = todaysSteps();
     const first = Progress.lesson();
-    const isNew = !first?.basic && !sum(allLevels) && !Progress.lastGame() && !Progress.running();
+    const isNew = !first?.basic && !sum(allLevels) && !Progress.lastGame() && !Progress.running() && !(first && Progress.lessonAt(first.level.id));
     const open = steps.filter((s) => !s.done && !s.closed);
     const now = isNew ? null : open.find((s) => s.share) || open[0]; // Angefangenes geht vor
     $("ring").classList.remove("full");
@@ -407,7 +410,7 @@
     }
     $("sheet-name").textContent = chosen.name;
     $("sheet-crowns").innerHTML = Pieces.crowns(crowns(chosen));
-    $("sheet-go").textContent = crowns(chosen) ? "Noch mal" : "Los!";
+    $("sheet-go").textContent = Progress.lessonAt(chosen.id) ? "Weiter" : crowns(chosen) ? "Noch mal" : "Los!";
     $("sheet-go").href = `#${chosen.id}`;
   }
 
@@ -605,16 +608,17 @@
       if (!sure) PuzzleGame.open(world, Progress.proof(level), "alone");
       return;
     }
-    if (level.recipe) Lesson.open(world, level, again ? 2 : 0);
+    const at = Progress.lessonAt(level.id); // angefangen: dort weitermachen
+    if (level.recipe) Lesson.open(world, level, again ? 2 : at?.round);
     else if (level.play) PlayGame.open(world, level);
-    else PuzzleGame.open(world, level, again ? "alone" : undefined);
+    else PuzzleGame.open(world, level, again ? "alone" : at?.round, at);
   }
 
   function openBasic(level) {
     if (level.map) RookWorld.openLevel(level);
     else if (level.fields) FieldGame.open(level);
     else if (level.play) PlayGame.open(BASICS, level);
-    else PuzzleGame.open(BASICS, level);
+    else { const at = Progress.lessonAt(level.id); PuzzleGame.open(BASICS, level, at?.round, at); }
   }
 
   function route() {

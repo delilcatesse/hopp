@@ -293,6 +293,7 @@ const Effects = (() => {
   const stopFireworks = (canvas) => { canvas.run = null; canvas.width = 0; };
 
   // ---------- Am Brett ----------
+  const offer = (body) => animate(body, [{ transform: "none" }, { transform: "translateY(-6%) scale(1.1)" }, { transform: "none" }], { duration: 620, delay: 450, iterations: 2, easing: "ease-in-out" });
   // Schach: Der König zuckt kurz zusammen, sobald der Angreifer steht.
   const flinch = (body, delay) => animate(body, [
     { transform: "none" }, { transform: "scale(1.07, .88)", offset: 0.16 }, { transform: "translateX(-7%) rotate(-7deg)", offset: 0.36 },
@@ -322,5 +323,5 @@ const Effects = (() => {
   // Der Inhalt eines Fensters kommt nacheinander herein.
   const cascade = (elements, first) => elements.forEach((element, i) => animate(element, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: first + i * 55, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" }));
 
-  return { on, animate, BOUNCE, glide, fly, topple, vanish, appear, burst, wave, crown, CROWN_LANDS, confetti, grow, along, fireworks, stopFireworks, flinch, morph, hop, HOP_LANDS, walk, gesture, ripple, cheer, cascade };
+  return { on, animate, BOUNCE, glide, fly, topple, vanish, appear, burst, wave, crown, CROWN_LANDS, confetti, grow, along, fireworks, stopFireworks, flinch, offer, morph, hop, HOP_LANDS, walk, gesture, ripple, cheer, cascade };
 })();
