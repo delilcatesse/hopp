@@ -56,7 +56,27 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
 #pages { height: 100%; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .page { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .page > svg { display: block; width: 100%; height: 100%; }
-:root:not([data-mode="dark"]) .stars { display: none; }
+/* Kleine Bewegungen in der Landschaft. Nur auf der Seite, die man gerade sieht. */
+.scene [class^="s-"] { transform-box: fill-box; transform-origin: center; }
+.scene .s-cloud { animation: s-drift 11s ease-in-out var(--d, 0s) infinite alternate; }
+.scene .s-star { animation: s-twinkle 2.6s ease-in-out var(--d, 0s) infinite alternate; }
+.scene .s-fly { animation: s-fly 4.2s ease-in-out var(--d, 0s) infinite alternate; }
+.scene .s-flag { animation: s-flag 1.5s ease-in-out var(--d, 0s) infinite alternate; transform-origin: 0 50%; }
+.scene .s-flame { animation: s-flame .8s ease-in-out var(--d, 0s) infinite alternate; transform-origin: 50% 100%; }
+.scene .s-boat { animation: s-boat 3.2s ease-in-out var(--d, 0s) infinite alternate; transform-origin: 50% 90%; }
+.scene .s-wave { animation: s-wave 2.8s ease-in-out var(--d, 0s) infinite alternate; }
+.scene .s-beam { animation: s-beam 4.5s ease-in-out var(--d, 0s) infinite alternate; transform-origin: 100% 50%; }
+.scene .s-mill { animation: s-mill 16s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+.page[inert] .scene [class^="s-"] { animation-play-state: paused; }
+@keyframes s-drift { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+@keyframes s-twinkle { from { opacity: .95; } to { opacity: .3; } }
+@keyframes s-fly { from { transform: translate(-6px, 4px); opacity: .25; } to { transform: translate(7px, -9px); opacity: 1; } }
+@keyframes s-flag { from { transform: skewY(-3deg); } to { transform: skewY(5deg) scaleX(.94); } }
+@keyframes s-flame { from { transform: scale(1, .92); } to { transform: scale(.9, 1.08); } }
+@keyframes s-boat { from { transform: rotate(-2.2deg); } to { transform: translateY(-2px) rotate(2.2deg); } }
+@keyframes s-wave { from { transform: translateX(-3px); } to { transform: translateX(4px); } }
+@keyframes s-beam { from { opacity: .55; } to { opacity: 1; } }
+@keyframes s-mill { to { transform: rotate(360deg); } }
 #home-screen > #reise > header { position: absolute; inset: 0 0 auto; margin: 0; gap: 10px; padding-left: 16px; pointer-events: none; }
 /* Auch der Himmel beginnt oben in dieser Farbe, wie Dunst. */
 #home-screen > #reise > header::before { display: block; inset: 0 0 auto; height: 74px; background: linear-gradient(var(--shine) 8%, transparent); }
