@@ -181,19 +181,21 @@ const Effects = (() => {
 
   // Läuft den gemalten Weg entlang. from, to = Punkte darauf. Hinter der Figur leuchtet der Weg auf.
   // walker trägt den Ort, pose (darin) die Haltung, shadow bleibt am Boden.
+  // Wo auf dem gemalten Weg liegt dieser Punkt? Liefert die Länge vom Anfang bis dorthin.
+  function along(route, [x, y]) {
+    const length = route.getTotalLength();
+    let best = [Infinity, 0];
+    for (let at = 0; at <= length; at += length / 400) {
+      const p = route.getPointAtLength(at);
+      const far = Math.hypot(p.x - x, p.y - y);
+      if (far < best[0]) best = [far, at];
+    }
+    return best[1];
+  }
   function walk({ route, trace, walker, pose, shadow, piece, from, to, onStep, onArrive }) {
     const { stride, time, move, turns } = GAITS[piece];
     const length = route.getTotalLength();
-    const near = ([x, y]) => {
-      let best = [Infinity, 0];
-      for (let at = 0; at <= length; at += length / 400) {
-        const p = route.getPointAtLength(at);
-        const far = Math.hypot(p.x - x, p.y - y);
-        if (far < best[0]) best = [far, at];
-      }
-      return best[1];
-    };
-    const [start, end] = [near(from), near(to)];
+    const [start, end] = [along(route, from), along(route, to)];
     const steps = Math.max(2, Math.round(Math.abs(end - start) / stride));
     const total = Math.min(steps * time, 3400);
     const foot = [to[0], to[1] - 22]; // hier steht die Figur, wenn sie angekommen ist
@@ -226,6 +228,82 @@ const Effects = (() => {
     });
   }
 
+  // ---------- Hochzählen und füllen ----------
+  // Ruft put(0 bis 1) bei jedem Bild auf, am Anfang schnell und zum Ende sanft. Hört auf, wenn put false liefert.
+  function grow(time, put, delay = 0) {
+    if (!on()) { put(1); return; }
+    let begin = null;
+    requestAnimationFrame(function frame(now) {
+      begin ??= now + delay;
+      const u = Math.min(1, Math.max(0, (now - begin) / time));
+      if (put(1 - (1 - u) ** 3) !== false && u < 1) requestAnimationFrame(frame);
+    });
+  }
+
+  // ---------- Ein ganzer Ort ist geschafft ----------
+  // Feuerwerk: Raketen steigen auf und platzen. places = Punkte auf der Leinwand
+  function fireworks(canvas, places) {
+    if (!on()) return;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const pen = canvas.getContext("2d");
+    pen.lineCap = "round";
+    const RISE = 520, LIFE = 1250;
+    const rockets = places.map(([x, y], i) => ({
+      x, y, from: y + 190, starts: i * 330 + (i % 2) * 90, color: COLORS[i % COLORS.length],
+      sparks: Array.from({ length: 26 }, (_, n) => { const angle = (n / 26) * PI * 2 + Math.random() * 0.2; return [Math.cos(angle), sin(angle), (n % 2 ? 78 : 48) + Math.random() * 18]; }),
+    }));
+    const end = rockets.at(-1).starts + RISE + LIFE;
+    const run = (canvas.run = {});
+    let begin = null;
+    requestAnimationFrame(function frame(now) {
+      if (canvas.run !== run || !canvas.isConnected) return;
+      begin ??= now;
+      pen.setTransform(scale, 0, 0, scale, 0, 0);
+      pen.clearRect(0, 0, width, height);
+      const time = now - begin;
+      if (time > end || canvas.closest("[hidden]")) return;
+      for (const { x, y, from, starts, color, sparks } of rockets) {
+        const t = time - starts;
+        if (t < 0 || t > RISE + LIFE) continue;
+        pen.strokeStyle = color;
+        if (t < RISE) { // die Rakete mit kurzem Schweif
+          const u = 1 - (1 - t / RISE) ** 2, high = from + (y - from) * u;
+          pen.globalAlpha = 0.8;
+          pen.lineWidth = 3;
+          pen.beginPath(); pen.moveTo(x, high + 16 * (1 - u) + 3); pen.lineTo(x, high); pen.stroke();
+          continue;
+        }
+        const u = (t - RISE) / LIFE, out = 1 - (1 - u) ** 3, tail = 1 - (1 - Math.max(0, u - 0.1)) ** 3;
+        pen.globalAlpha = Math.min(1, (1 - u) * 1.8);
+        pen.lineWidth = 4 * (1 - u * 0.6);
+        for (const [dx, dy, far] of sparks) {
+          pen.strokeStyle = far > 70 ? color : "#ffc53d";
+          pen.beginPath();
+          pen.moveTo(x + dx * far * tail, y + dy * far * tail + 34 * Math.max(0, u - 0.1) ** 2);
+          pen.lineTo(x + dx * far * out, y + dy * far * out + 34 * u * u);
+          pen.stroke();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  const stopFireworks = (canvas) => { canvas.run = null; canvas.width = 0; };
+
+  // ---------- Am Brett ----------
+  // Schach: Der König zuckt kurz zusammen, sobald der Angreifer steht.
+  const flinch = (body, delay) => animate(body, [
+    { transform: "none" }, { transform: "scale(1.07, .88)", offset: 0.16 }, { transform: "translateX(-7%) rotate(-7deg)", offset: 0.36 },
+    { transform: "translateX(6%) rotate(6deg)", offset: 0.56 }, { transform: "translateX(-3%) rotate(-3deg)", offset: 0.76 }, { transform: "none" },
+  ], { duration: 460, delay, easing: "ease-out" });
+  // Neuer Rang: Die alte Figur dreht sich weg, die neue springt heraus.
+  function morph(old, fresh) {
+    animate(old, [{ transform: "none", opacity: 1 }, { transform: "translateY(-10%) scale(1.08, 1.04)", opacity: 1, offset: 0.4 }, { transform: "scaleX(0) scaleY(1.12)", opacity: 1 }], { duration: 380, easing: "ease-in", fill: "forwards" });
+    animate(fresh, [{ transform: "scaleX(0) scaleY(1.12)" }, { transform: "scale(1.22)", offset: 0.4 }, { transform: "scale(.94, 1.03)", offset: 0.7 }, { transform: "none" }], { duration: 620, delay: 380, easing: "ease-out", fill: "backwards" });
+  }
+
   // ---------- Level geschafft ----------
   // Die Figuren auf dem Brett hüpfen der Reihe nach, wie eine Welle. Liefert die Dauer.
   function cheer(pieces, [x, y]) {
@@ -244,5 +322,5 @@ const Effects = (() => {
   // Der Inhalt eines Fensters kommt nacheinander herein.
   const cascade = (elements, first) => elements.forEach((element, i) => animate(element, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: first + i * 55, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" }));
 
-  return { on, animate, BOUNCE, glide, fly, topple, vanish, appear, burst, wave, crown, CROWN_LANDS, confetti, hop, HOP_LANDS, walk, gesture, ripple, cheer, cascade };
+  return { on, animate, BOUNCE, glide, fly, topple, vanish, appear, burst, wave, crown, CROWN_LANDS, confetti, grow, along, fireworks, stopFireworks, flinch, morph, hop, HOP_LANDS, walk, gesture, ripple, cheer, cascade };
 })();

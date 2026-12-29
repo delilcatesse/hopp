@@ -279,6 +279,7 @@ const Stage = (() => {
     return travels.length > 0;
   }
   // Schachmatt: eine Welle vom König aus
+  const flinch = (key) => Effects.flinch(piece(key)?.firstElementChild, landing());
   const wave = (s) => Effects.wave($("board"), middle(s), landing());
 
   // Pfeile über dem Brett: [{ from, to, kind }], Felder als Nummern.
@@ -401,7 +402,25 @@ const Stage = (() => {
     way.hidden = !world && !gauge;
     if (gauge) {
       way.innerHTML = `<p><span>${gauge.left}</span><span>${gauge.right}</span></p><span class="bar"><span style="width:${gauge.from * 100}%"></span></span>`;
-      return () => { way.querySelector(".bar span").style.width = `${gauge.to * 100}%`; };
+      const bar = way.querySelector(".bar span");
+      if (gauge.first && Effects.on()) { // Neuer Rang: Erst wird der alte Balken voll, dann beginnt der nächste.
+        const names = way.querySelector("p"), after = names.innerHTML;
+        names.innerHTML = `<span>${gauge.first.left}</span><span>${gauge.first.right}</span>`;
+        bar.style.width = `${gauge.first.from * 100}%`;
+        return (stillHere) => {
+          bar.style.width = "100%";
+          setTimeout(() => {
+            if (!stillHere()) return;
+            names.innerHTML = after;
+            bar.style.transition = "none";
+            bar.style.width = "0%";
+            bar.getBoundingClientRect(); // erst leeren, dann wieder wachsen lassen
+            bar.style.transition = "";
+            bar.style.width = `${gauge.to * 100}%`;
+          }, 1100);
+        };
+      }
+      return () => { bar.style.width = `${gauge.to * 100}%`; };
     }
     if (!world) return () => {};
     const { levels } = world;
@@ -432,6 +451,14 @@ const Stage = (() => {
     };
   }
 
+  // Wartet in diesem Ort noch ein Fest? Es kommt nur einmal.
+  function feastOf(id) {
+    if (save.feast !== id) return false;
+    delete save.feast;
+    store();
+    return true;
+  }
+
   function keepResult(id, count) {
     const known = crownsOf(id) > 0;
     Progress.levelDone(id, count, known); // vor dem Speichern: Er schaut noch auf die alten Kronen
@@ -445,7 +472,14 @@ const Stage = (() => {
   function win({ id, count, pictures, title, result, chips = [], lesson, next, nextLabel, extra, again = true, gauge, rank = false, casual = false, action, over = false }) {
     // casual: eine Partie zu zweit. Sie wird nirgends gespeichert und gibt keine Kronen.
     if (casual) count = 0;
-    else { keepResult(id, count); Journal.done(); }
+    else {
+      const world = WORLDS.find((w) => w.levels.some((l) => l.id === id));
+      const isLast = world && !crownsOf(id) && world.levels.every((l) => l.id === id || crownsOf(l.id));
+      keepResult(id, count);
+      Journal.done();
+      // Das war das letzte offene Level: Jetzt wird auf der Reise gefeiert (home.js).
+      if (isLast) { save.feast = world.id; store(); next = `welt-${world.id}`; nextLabel = "Feiern!"; }
+    }
     // Spricht ein Gesicht, schließt sich um seine Kachel mit jeder Krone ein Stück Ring.
     const hasFace = !casual && pictures.length === 1 && pictures[0].includes("face-tile");
     $("win-hero").innerHTML = pictures.join("") + (hasFace ? Faces.ring() : "");
@@ -456,7 +490,7 @@ const Stage = (() => {
     $("win").classList.toggle("over", over); // für das Gegenüber umgedreht
     $("win-crowns").setAttribute("aria-label", `${count} von 3 Kronen`);
     $("win-moves").textContent = real(result);
-    $("win-chips").innerHTML = chips.map(({ text, kind = "" }) => `<li class="${kind}">${text}</li>`).join("");
+    $("win-chips").innerHTML = chips.map(({ text, kind = "", from, to }) => `<li class="${kind}">${text}${from === undefined ? "" : `<b data-from="${from}">${to}</b>`}</li>`).join("");
     $("win-chips").hidden = !chips.length;
     $("win-lesson").textContent = real(lesson || "");
     $("win-lesson").hidden = !lesson;
@@ -484,6 +518,19 @@ const Stage = (() => {
     const parts = [...$("win").querySelector("section").children].filter((e) => !e.hidden);
     Effects.cascade(parts.filter((e) => e.tagName !== "BUTTON"), 60);
     Effects.cascade(parts.filter((e) => e.tagName === "BUTTON"), 60); // „Weiter“ ist sofort da
+    // Die Zahl zählt mit dem Balken hoch. Bei einem neuen Rang steht erst noch die alte Figur da.
+    const number = $("win-chips").querySelector("[data-from]");
+    const [from, to] = number ? [Number(number.dataset.from), Number(number.textContent)] : [];
+    if (number && Effects.on()) number.textContent = from;
+    const fresh = $("win-hero").firstElementChild;
+    const title = $("win-title").textContent;
+    let old = null;
+    if (rank && Effects.on()) {
+      old = Object.assign(document.createElement("span"), { className: "old-rank", innerHTML: rank.picture });
+      $("win-hero").append(old);
+      fresh.style.visibility = "hidden";
+      $("win-title").textContent = "Gewonnen!";
+    }
     const hero = $("win-hero").querySelector(".tile");
     const ring = $("win-hero").querySelector(".ring-fill");
 
@@ -509,9 +556,24 @@ const Stage = (() => {
       Effects.confetti($("confetti"), box.left + box.width / 2, box.top + box.height / 2, [90, 36, 64, 110][count]);
       if (hero && count === 3) $("win-hero").classList.add("shine");
       if (hasFace) Effects.animate(hero.querySelector(".k-body"), [{ transform: "none" }, { transform: "scale(1.07, .88)", offset: 0.18 }, { transform: "translateY(-13%) scale(.96, 1.06)", offset: 0.46 }, { transform: "scale(1.05, .93)", offset: 0.74 }, { transform: "none" }], { duration: 620, easing: EASY });
-      if (rank) later(250, () => Sound.play("rank"));
     });
-    later(lands(count - 1) + 330 * pace, () => walkOn(stillHere));
+    later(lands(count - 1) + 330 * pace, () => {
+      walkOn(stillHere);
+      if (number) Effects.grow(900, (u) => { if (!stillHere()) return false; number.textContent = Math.round(from + (to - from) * u); });
+      if (rank && !old) Sound.play("rank");
+      if (old) later(820, () => {
+        fresh.style.visibility = "";
+        Effects.morph(old, fresh);
+        later(400, () => {
+          old.remove();
+          $("win-title").textContent = title;
+          Effects.animate($("win-title"), [{ transform: "scale(.8)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: 0.6 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+          Sound.play("rank");
+          const box = $("win-hero").getBoundingClientRect();
+          Effects.confetti($("confetti"), box.left + box.width / 2, box.top + box.height / 2, 90);
+        });
+      });
+    });
   }
 
 
@@ -608,5 +670,5 @@ const Stage = (() => {
   const choice = () => ({ side: save.side, power: save.power, elo: save.elo });
   function choose(changes) { Object.assign(save, changes); store(); }
 
-  return { mood, seats, tell, allCrowns: () => save.crowns, crownsOf, choice, choose, setSide, isFlipped: () => flipped, open, close, sameRound, say, squares, pieces, landing, wave, arrows, piece, shake, praise, tools, pause, ask, decide, proceed, win };
+  return { mood, seats, tell, allCrowns: () => save.crowns, crownsOf, choice, choose, setSide, isFlipped: () => flipped, open, close, sameRound, say, squares, pieces, landing, wave, flinch, feastOf, arrows, piece, shake, praise, tools, pause, ask, decide, proceed, win };
 })();

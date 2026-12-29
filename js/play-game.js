@@ -92,7 +92,7 @@ const PlayGame = (() => {
     if (saved.rated) return {};
     if (saved.helps > 2) return { text: " Für deine Stärke zählt sie nicht (mehr als 2 Hilfen).", chip: { text: "Stärke unverändert, mehr als 2 Hilfen" } };
     const { before, after, reached } = Progress.rate(result, saved.elo);
-    return { text: ` Deine Stärke: ${before} → ${after}.`, chip: { text: `Stärke ${before} → ${after}`, kind: after > before ? "up" : "" }, reached };
+    return { text: ` Deine Stärke: ${before} → ${after}.`, chip: { text: `Stärke ${before} → `, from: before, to: after, kind: after > before ? "up" : "" }, reached };
   }
 
   // Aufgeben, nach einer Nachfrage. Liefert true, wenn die Partie wirklich beendet ist.
@@ -399,9 +399,10 @@ const PlayGame = (() => {
         lesson: reached ? reached.means.replace("dann", "jetzt") : level.free ? "" : level.lesson,
       };
       // Nach einer freien Partie ist der Rückblick der nächste Schritt.
-      if (level.free) Stage.win({ ...news, next: "rueckblick", nextLabel: "Rückblick ansehen", extra: { label: "Fertig", to: "heute" }, again: false, rank: Boolean(reached),
+      if (level.free) Stage.win({ ...news, next: "rueckblick", nextLabel: "Rückblick ansehen", extra: { label: "Fertig", to: "heute" }, again: false, rank: reached && { picture: Pieces.chess("w", before.rank.piece) },
         // Der Balken wächst bis zur neuen Stärke. Bei einem neuen Rang beginnt er von vorn.
-        gauge: after.next && { left: after.rank.name, right: `${after.next.name} ab ${after.next.elo}`, from: reached ? 0 : before.share, to: Math.min(1, after.share) } });
+        gauge: after.next && { left: after.rank.name, right: `${after.next.name} ab ${after.next.elo}`, from: reached ? 0 : before.share, to: Math.min(1, after.share),
+          first: reached && { left: before.rank.name, right: `${reached.name} ab ${reached.elo}`, from: before.share } } });
       else Stage.win({
         ...news,
         next: next ? next.id : world.home || `welt-${world.id}`,

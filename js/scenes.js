@@ -84,13 +84,16 @@ const Scenes = (() => {
     return { C, night, defs, down, across, halo, leaf, edge, shape, echo, shade, glow, box, sky, sun, cloud, hill, pine, tree, bush, pane, house, flag, rock, firefly, birds, road };
   }
 
+  // Alles vor dem Schnitt liegt hinten (Himmel, Horizont) und bewegt sich beim Wischen etwas langsamer.
+  const CUT = "<!--vorn-->";
+
   // ---------- Das Dorf: Kirchturm auf der Wiese ----------
   const village = (k, road) => {
     const { C } = k;
     const flower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k.night ? C.wall[0] : "#ffffff"}">${many([[0, -4.5], [4.3, -1.4], [2.6, 3.6], [-2.6, 3.6], [-4.3, -1.4]], (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3.300"/>`)}<circle r="2.800" fill="${k.down(...C.pop)}"/></g>`;
     const tower = k.box(-15, -86, 30, 86, 3), spire = "M-20-82q-3-4 0-8l16-44q4-8 8 0l16 44q3 4 0 8-2 2-5 2h-30q-3 0-5-2z";
     return `${k.sky()}${k.sun(326, 186, 20)}${k.cloud(20, 168, 0.8)}${k.cloud(150, 150, 0.5, 0.7)}${k.birds(104, 214)}
-      ${k.hill("M-20 270q70-46 150-20t130-16 150-8", 0)}${many([[20, 266, 34], [150, 254, 30], [366, 238, 34]], (x, y, h) => k.tree(x, y, h, 0.1))}
+      ${k.hill("M-20 270q70-46 150-20t130-16 150-8", 0)}${many([[20, 266, 34], [150, 254, 30], [366, 238, 34]], (x, y, h) => k.tree(x, y, h, 0.1))}${CUT}
       ${k.hill("M-20 316q110-46 210-24t220-30", 0.26)}
       ${k.house(190, 296, 0.66, C.roof2)}
       ${k.shade(262, 294, 34)}<g transform="translate(260 294)">${k.echo(tower, C.wall[1], 7, 0, 0.5)}${k.echo(spire, C.roof[1], 7, 0, 0.3)}${k.shape(tower, ...C.wall)}${k.shape(spire, ...C.roof)}<circle cy="-62" r="8.500" fill="#ffffff" stroke="${mix(C.wall[1], C.shade, 0.35)}" stroke-width="1.800"/><path d="M0-67v5l4 2" fill="none" stroke="${C.shade}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>${k.pane(-4, -38, 8, 13)}</g>
@@ -110,7 +113,7 @@ const Scenes = (() => {
   // ---------- Der Wald: hohe Tannen, Pilze, nachts Glühwürmchen ----------
   const mushroom = (k, x, y, s) => `${k.shade(x, y, 17 * s)}<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5-10h10l1 9q-6 3-12 0z" fill="${k.down(...k.C.wall)}"/>${k.shape("M-17-9q-2-19 17-20 19 1 17 20 0 3-4 3h-26q-4 0-4-3z", ...k.C.pop)}<circle cx="-6" cy="-17" r="3" fill="#ffffff" opacity=".9"/><circle cx="6" cy="-20" r="2.200" fill="#ffffff" opacity=".9"/><circle cx="8" cy="-12" r="1.700" fill="#ffffff" opacity=".9"/></g>`;
   const forest = (k, road) => `${k.sky()}${k.sun(204, 186, 24)}${k.cloud(30, 156, 0.6, 0.8)}${k.cloud(270, 172, 0.55, 0.7)}
-    ${k.hill("M-20 268q86-46 176-16t130-14 124 4", 0)}${many([[28, 262, 74], [66, 256, 92], [104, 252, 66], [262, 254, 62], [300, 252, 88], [340, 254, 74], [374, 256, 96]], (x, y, h) => k.pine(x, y, h, 0.08))}
+    ${k.hill("M-20 268q86-46 176-16t130-14 124 4", 0)}${many([[28, 262, 74], [66, 256, 92], [104, 252, 66], [262, 254, 62], [300, 252, 88], [340, 254, 74], [374, 256, 96]], (x, y, h) => k.pine(x, y, h, 0.08))}${CUT}
     ${k.hill("M-20 330q104-46 206-14t224-20", 0.24)}${k.pine(44, 346, 124, 0.32)}${k.pine(84, 340, 84, 0.26)}${k.pine(348, 340, 118, 0.32)}
     ${k.hill("M-20 420q120-42 226-6t204-24", 0.48)}${k.pine(336, 452, 128, 0.6)}
     ${k.hill("M-20 524q130-42 250-2t180-20", 0.74)}${road}
@@ -128,7 +131,7 @@ const Scenes = (() => {
     const back = [mix(C.wall[0], C.near, 0.3), mix(C.wall[1], C.near, 0.4)];
     const torch = (x, y) => `${k.shade(x, y, 12)}<path d="M${x} ${y}v-26" stroke="${mix(C.near, C.shade, 0.5)}" stroke-width="4.500" stroke-linecap="round"/>${k.glow(x, y - 36, 34, "#ffb35a", k.night ? 0.75 : 0.35)}<g class="s-flame"><path d="M${x} ${y - 25}q-10-7 0-24 10 17 0 24z" fill="${k.down("#ffd27a", "#ff8a3c")}"/><path d="M${x} ${y - 26}q-4-4 0-12 4 8 0 12z" fill="#fff6d0"/></g>`;
     return `${k.sky()}${k.sun(330, 182, 18)}${k.cloud(14, 176, 0.8)}${k.cloud(300, 226, 0.6, 0.7)}${k.birds(70, 226)}
-      ${k.hill("M-20 292l52-40q12-9 24 0l30 24 34-32q10-9 22 0l60 40 70-44q12-8 24 0l30 22 26-20q10-7 20 0l38 30", 0)}
+      ${k.hill("M-20 292l52-40q12-9 24 0l30 24 34-32q10-9 22 0l60 40 70-44q12-8 24 0l30 22 26-20q10-7 20 0l38 30", 0)}${CUT}
       ${k.hill("M-20 330q90-6 122-26t100-12q70-8 104 14t104 16", 0.2)}
       ${tower(204, 296, 56, 112, back)}${k.flag(204, 184, 0.9)}${k.pane(199, 202, 10, 17)}
       ${tower(126, 300, 44, 92, C.wall)}${tower(282, 300, 44, 92, C.wall)}${k.flag(126, 204, 0.8)}${k.flag(282, 204, 0.8)}${k.pane(122, 236, 8, 14)}${k.pane(278, 236, 8, 14)}
@@ -153,7 +156,7 @@ const Scenes = (() => {
       <rect x="-20" y="250" width="430" height="200" fill="${k.down(...C.sea)}"/><path d="M-20 250h430" stroke="#ffffff" stroke-opacity="${k.night ? 0.2 : 0.7}" stroke-width="1.4"/>
       <path d="M58 252h36l14 84H44z" fill="${k.down("#ffffff", "#ffffff", k.night ? 0.22 : 0.6, 0)}"/>
       ${wave("M24 280q7-5 14 0t14 0", 0)}${wave("M118 272q7-5 14 0t14 0", 1)}${wave("M232 288q7-5 14 0t14 0", 2)}${wave("M116 318q7-5 14 0t14 0", 3)}${wave("M22 322q7-5 14 0t14 0", 4)}
-      <g class="s-boat"><g transform="translate(184 306)">${k.shape("M3-10v-54q0-4 4-1 25 24 24 51 0 4-4 4z", "#ffffff", mix("#ffffff", C.sea[1], 0.35))}${k.shape("M-4-10v-42q0-4-4 0-15 16-19 38-1 4 3 4z", ...C.pop)}${k.shape("M-34-5q-1-3 3-3h66q4 0 3 3-5 16-17 16h-38q-12 0-17-16z", ...C.wall)}</g></g>
+      ${CUT}<g class="s-boat"><g transform="translate(184 306)">${k.shape("M3-10v-54q0-4 4-1 25 24 24 51 0 4-4 4z", "#ffffff", mix("#ffffff", C.sea[1], 0.35))}${k.shape("M-4-10v-42q0-4-4 0-15 16-19 38-1 4 3 4z", ...C.pop)}${k.shape("M-34-5q-1-3 3-3h66q4 0 3 3-5 16-17 16h-38q-12 0-17-16z", ...C.wall)}</g></g>
       ${k.hill("M250 306q28-44 78-50t90-4", 0.15)}
       ${k.night ? `<path class="s-beam" d="M322 158L70 118v84z" fill="${k.across("#fff6c8", "#fff6c8", 0, 0.5)}"/>` : ""}
       ${k.shade(330, 266, 26)}<g transform="translate(328 266)">${k.echo(light, C.wall[1], 5, 0, 0.5)}${k.shape(light, ...C.wall)}<path d="M-10.600-46h21.200l1.200 20h-23.600z" fill="${k.down(...C.roof)}"/><path d="M-8.400-80h16.800l1 17h-18.800z" fill="${k.down(...C.roof)}"/><rect x="-12" y="-94" width="24" height="7" rx="3" fill="${k.down(...C.roof)}"/>${k.night ? k.glow(0, -104, 36, "#ffd98a", 0.9) : ""}<rect x="-7" y="-112" width="14" height="19" rx="3" fill="${C.lit}"/>${k.shape("M-12-110q0-13 12-15 12 2 12 15 0 2-2 2h-20q-2 0-2-2z", ...C.roof)}</g>
@@ -171,7 +174,7 @@ const Scenes = (() => {
     const furrow = (d) => `<path d="${d}" fill="none" stroke="${C.near}" stroke-width="2.400" stroke-linecap="round" opacity="${k.night ? 0.5 : 0.35}"/>`;
     const bale = (x, y, s) => `${k.shade(x + 4, y, 24 * s)}<g transform="translate(${x} ${y}) scale(${s})">${k.shape("M-4-30h26q14 0 14 15t-14 15h-26z", ...C.hay)}<circle cx="-4" cy="-15" r="15" fill="${k.down(C.hay[0], mix(C.hay[0], C.hay[1], 0.6))}" stroke="${k.edge}" stroke-width="1.4"/><path d="M-4-15m-3 0a3 3 0 1 1 3 3 6 6 0 1 1 6-6 9 9 0 1 1-9-6" fill="none" stroke="${C.hay[1]}" stroke-width="1.800" stroke-linecap="round"/></g>`;
     return `${k.sky()}${k.sun(76, 194, 24)}${k.cloud(130, 156, 0.7)}${k.cloud(14, 168, 0.45, 0.7)}${k.birds(158, 212)}
-      ${k.hill("M-20 270q70-46 150-20t130-22 150-2", 0)}${many([[26, 262, 32], [150, 254, 28], [172, 254, 38]], (x, y, h) => k.tree(x, y, h, 0.05))}
+      ${k.hill("M-20 270q70-46 150-20t130-22 150-2", 0)}${many([[26, 262, 32], [150, 254, 28], [172, 254, 38]], (x, y, h) => k.tree(x, y, h, 0.05))}${CUT}
       ${k.hill("M-20 314q100-60 210-34t220-30", 0.24)}${furrow("M22 312q64-34 146-18")}${furrow("M10 330q80-34 170-14")}${furrow("M26 348q84-26 150-12")}
       ${k.shade(312, 268, 36)}<g transform="translate(310 268)">${k.echo(mill, C.wall[1], 7, 0, 0.45)}${k.shape(mill, ...C.wall)}${k.shape("M-19-78q-2-22 19-26 21 4 19 26 0 2-3 2h-32q-3 0-3-2z", ...C.roof)}<path d="${k.box(-6, -20, 12, 20, 6)}" fill="${mix(C.wall[1], C.shade, 0.5)}"/>${k.pane(-4, -54, 8, 12)}<g transform="translate(0 -84)"><g class="s-mill">${many([[20], [110], [200], [290]], blade)}</g><circle r="5" fill="${k.down(...C.roof)}"/></g></g>
       ${k.tree(362, 278, 50, 0.3)}${k.hill("M-20 376q120-52 230-28t200-30", 0.44)}${k.tree(46, 390, 78, 0.45)}${k.tree(80, 384, 48, 0.4, C.leaf2)}
@@ -188,7 +191,7 @@ const Scenes = (() => {
     const ribbon = (d, color, o) => `<path class="s-cloud" d="${d}" fill="${k.down(color, color, 0, o)}"/>`;
     return `${k.sky()}${k.night ? ribbon("M-20 150q90 40 200-6t230 14v66q-120-26-220 4T-20 226z", "#6ff0c8", 0.34) + ribbon("M-20 196q100 30 190-8t240 12v44q-130-20-220 8t-210 0z", "#a58bff", 0.3) : ""}
       <path d="M322 160a24 24 0 1 0 22 33 20 20 0 0 1-22-33z" fill="${k.down(...C.sun)}"/>${k.night ? k.glow(322, 184, 60, "#fff4d6", 0.28) : `<circle cx="324" cy="184" r="46" fill="#ffffff" opacity=".3"/>`}${k.cloud(20, 170, 0.75)}${k.cloud(268, 248, 0.6, 0.7)}
-      ${k.hill("M-20 420L62 296q10-14 20 0l34 44 36-54q10-14 20 0l240 150", 0.06)}${k.hill("M210 440l98-146q10-14 20 0l28 38 22-28q8-10 16 0l26 34", 0.12)}
+      ${k.hill("M-20 420L62 296q10-14 20 0l34 44 36-54q10-14 20 0l240 150", 0.06)}${k.hill("M210 440l98-146q10-14 20 0l28 38 22-28q8-10 16 0l26 34", 0.12)}${CUT}
       ${k.shape(peak, mix(C.far, C.near, 0.3), mix(C.far, C.near, 0.72))}<path d="M204 204q8 0 14 12l178 344H250l-28-120 24-88-26-46z" fill="${C.shade}" opacity="${k.night ? 0.26 : 0.13}"/>
       ${k.shape("M190 216q14-24 28 0l36 70q-10 8-20 0-8-8-16 2-8 12-17 0-7-9-15 0-10 10-20 0-6-5-13-2z", "#ffffff", k.night ? "#b9c2f2" : "#e4e9fb")}${k.flag(204, 208, 1)}
       ${k.hill("M-20 492q130-56 240-26t190-24", 0.52)}${k.pine(40, 492, 84, 0.45)}${k.pine(76, 484, 58, 0.35)}${k.pine(346, 474, 92, 0.45)}${k.pine(314, 474, 54, 0.35)}
@@ -207,22 +210,22 @@ const Scenes = (() => {
   const dark = (sky, rest) => ({ night: true, sky: [TOP[1], sky], sun: SUN[1], wall: WALL[1], lit: LIT[1], roof: RED[1], ...rest });
 
   const list = [
-    { id: "wert", place: "Das Dorf", draw: village, path: [[120, 520], [262, 462], [138, 392], [238, 322]],
+    { id: "wert", top: [260, 176], place: "Das Dorf", draw: village, path: [[120, 520], [262, 462], [138, 392], [238, 322]],
       light: day("#e2f2e6", { far: "#e0f1c4", near: "#6fb763", leaf: [["#cde9a6", "#a3d183"], ["#8fd070", "#3f9a55"]], roof2: ["#8fb4e6", "#4f7cc4"], pop: ["#ffd76a", "#f0a92e"], shade: "#1f4a2c" }),
       dark: dark("#2c5247", { far: "#305443", near: "#0f2419", leaf: [["#4d8060", "#335c47"], ["#36704a", "#143a26"]], roof2: ["#6a8abb", "#34507f"], pop: ["#f2c862", "#c48a2a"], shade: "#030a06", road: ["#8db59a", "#5f8a70"] }) },
-    { id: "taktik", place: "Der Wald", draw: forest, path: [[265, 530], [125, 440], [262, 350], [150, 280]],
+    { id: "taktik", top: [204, 186], place: "Der Wald", draw: forest, path: [[265, 530], [125, 440], [262, 350], [150, 280]],
       light: day("#d6ece7", { far: "#cde7de", near: "#3f9380", leaf: [["#b5dccf", "#8cc4b3"], ["#4fae95", "#1d6b5d"]], pop: ["#ffab5c", "#ec7422"], shade: "#0c3b35" }),
       dark: dark("#24504f", { far: "#24504c", near: "#091e1f", leaf: [["#3d7a70", "#285953"], ["#25645a", "#0b2c2b"]], pop: ["#ffab5c", "#cf6220"], shade: "#010808", road: ["#7db3a8", "#4f8379"] }) },
-    { id: "matt", place: "Knurrs Burg", draw: castle, path: [[110, 548], [225, 512], [300, 446], [205, 412], [100, 376], [160, 334], [202, 296]],
+    { id: "matt", top: [204, 180], place: "Knurrs Burg", draw: castle, path: [[110, 548], [225, 512], [300, 446], [205, 412], [100, 376], [160, 334], [202, 296]],
       light: day("#f1e2f1", { far: "#ecd9ee", near: "#a26bb2", leaf: [["#dcbfe2", "#c49bd0"], ["#b27cc4", "#744291"]], wall: ["#fffaff", "#d9c6e6"], pop: ["#ff8579", "#dd4038"], shade: "#3d1a4d" }),
       dark: dark("#4a3560", { far: "#483560", near: "#1a1029", leaf: [["#6a4d86", "#4c3566"], ["#573b73", "#26163a"]], wall: ["#8f7cb0", "#53427a"], pop: ["#ff7a70", "#c23a36"], shade: "#07030d", road: ["#ab93c9", "#7c659c"] }) },
-    { id: "start", place: "Der Hafen", draw: harbour, path: [[85, 556], [180, 554], [274, 534], [318, 468], [234, 446], [150, 452], [74, 418], [112, 360], [188, 362], [262, 342], [318, 294]],
+    { id: "start", top: [328, 176], place: "Der Hafen", draw: harbour, path: [[85, 556], [180, 554], [274, 534], [318, 468], [234, 446], [150, 452], [74, 418], [112, 360], [188, 362], [262, 342], [318, 294]],
       light: day("#d8eef8", { far: "#fcf4e2", near: "#e3cba0", sea: ["#a9e0f0", "#46a8d2"], leaf: [["#9edba8", "#5cb585"], ["#62c492", "#23805f"]], trunk: ["#c99a6c", "#94643f"], pop: ["#ffb14c", "#ea7f2a"], shade: "#5a3d16" }),
       dark: dark("#23566f", { far: "#4c5560", near: "#1b212b", sea: ["#2f7391", "#12384f"], leaf: [["#3f7d6a", "#28564c"], ["#2f6a5a", "#0f322c"]], trunk: ["#6f5a4c", "#3f3230"], pop: ["#f0a552", "#b86322"], shade: "#03060a", road: ["#a3adb8", "#727d8a"] }) },
-    { id: "mitte", place: "Das Mühlental", draw: valley, path: [[105, 552], [245, 516], [285, 436], [150, 396], [110, 328], [230, 292]],
+    { id: "mitte", top: [310, 184], place: "Das Mühlental", draw: valley, path: [[105, 552], [245, 516], [285, 436], [150, 396], [110, 328], [230, 292]],
       light: day("#faf1d8", { far: "#fbeec3", near: "#d9ab48", sea: ["#b9e6ee", "#62b7d0"], leaf: [["#f6d987", "#e3b65a"], ["#f2c258", "#c08726"]], leaf2: ["#f0a878", "#c8643c"], hay: ["#ffe9a6", "#dba63c"], pop: ["#ff9180", "#dc4f45"], shade: "#5a3a0a" }),
       dark: dark("#4a4a48", { far: "#5e5437", near: "#201c14", sea: ["#3f7a8c", "#1c4251"], leaf: [["#85703f", "#5f4e2d"], ["#7a6030", "#382912"]], leaf2: ["#8f5638", "#4d2a1c"], hay: ["#a98c4c", "#66502a"], pop: ["#d06a62", "#86353a"], shade: "#080502", road: ["#bfae8a", "#8c7d5e"] }) },
-    { id: "plan", place: "Der Nachtberg", draw: mountain, path: [[110, 530], [262, 428], [205, 296]],
+    { id: "plan", top: [204, 196], place: "Der Nachtberg", draw: mountain, path: [[110, 530], [262, 428], [205, 296]],
       light: day("#dfe4fa", { far: "#d8def9", near: "#6673cc", leaf: [["#aeb9ee", "#8592da"], ["#7583d6", "#3d489c"]], sun: ["#ffffff", "#ffe9ae"], pop: ["#ff8579", "#dd4038"], trunk: "#5a4a52", shade: "#1a2058" }),
       dark: dark("#323a72", { far: "#3f4682", near: "#111331", leaf: [["#4d5897", "#353d73"], ["#3a4482", "#171b40"]], sun: ["#fffdf2", "#ecdcb0"], pop: ["#ff7a70", "#c23a36"], trunk: "#4a3a3c", shade: "#02030c", road: ["#a0a9dc", "#6d77b0"] }) },
   ];
@@ -231,12 +234,14 @@ const Scenes = (() => {
   function paint(scene, mode) {
     const k = kit(scene[mode], `${mode}-${scene.id}-`);
     const art = scene.draw(k, k.road(scene.path));
-    return `<defs>${k.defs.join("")}</defs><g class="scene">${art}</g>`;
+    const [back, front] = art.split(CUT);
+    return { back: `<g class="scene">${back}</g>`, front: `<defs>${k.defs.join("")}</defs><g class="scene">${front}</g>` };
   }
   const done = {};
+  // top = Spitze des Wahrzeichens, dort steigt das Feuerwerk auf
   return list.map((scene) => ({
-    id: scene.id, place: scene.place, path: scene.path, route: route(scene.path),
-    draw: (mode) => done[scene.id + mode] ||= paint(scene, mode),
+    id: scene.id, place: scene.place, path: scene.path, top: scene.top, route: route(scene.path),
+    draw: (mode) => done[scene.id + mode] ||= paint(scene, mode), // { back, front }
     ground: (mode) => scene[mode].near,
   }));
 })();

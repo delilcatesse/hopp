@@ -52,7 +52,8 @@
         text: waiting ? "Deine letzte Partie wartet" : played ? "Aus Fehlern gelernt" : "Kommt nach deiner Partie" },
     ];
   }
-  // Ein Ring mit einem Abschnitt pro Schritt, einer pro Schritt
+  // Ein Ring mit einem Abschnitt pro Schritt. Was seit dem letzten Blick dazugekommen ist, läuft sichtbar hinein.
+  let ringBefore = null; // { day, parts: { Name des Schritts: Anteil } }
   function drawRing(steps) {
     const part = 100 / steps.length;
     const length = part - 6; // der ganze Ring ist 100 lang
@@ -60,8 +61,40 @@
       const arc = (kind, long) => `<circle class="${kind}" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${long} 100" transform="rotate(${-90 + (i * part + 3) * 3.6} 60 60)"/>`;
       return arc("track", length) + (done || share ? arc(`part-${i + 1}`, length * (done ? 1 : share)) : "");
     }).join("");
+    const day = new Date().toDateString();
+    const parts = Object.fromEntries(steps.map((s) => [s.name, s.done ? 1 : s.share]));
+    const old = ringBefore?.day === day ? ringBefore.parts : null;
+    ringBefore = { day, parts };
     $("ring").innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${steps.filter((s) => s.done).length} von ${steps.length} Schritten geschafft">${arcs}</svg>
       <span class="on-light">${Pieces.chess("b", "n")}</span><span class="on-dark">${Pieces.chess("w", "n")}</span>`;
+    if (old) fillRing(steps, old, length);
+  }
+  function fillRing(steps, old, length) {
+    const grown = steps.map((s, i) => ({ s, i, from: old[s.name] || 0, to: s.done ? 1 : s.share })).filter((g) => g.to > g.from + 0.01);
+    if (!grown.length || !Effects.on()) return;
+    grown.forEach(({ s, i, from, to }, n) => {
+      const arc = $("ring").querySelector(`.part-${i + 1}`);
+      const put = (u) => { arc.setAttribute("stroke-dasharray", `${length * (from + (to - from) * u)} 100`); arc.style.opacity = from + u > 0.02 ? 1 : 0; };
+      put(0);
+      let rung = false;
+      Effects.grow(850, (u) => {
+        if (!arc.isConnected) return false;
+        put(u);
+        if (u < 0.97 || rung) return true;
+        rung = true;
+        if (s.done && !$("heute").hidden) Sound.play("crown", Math.min(2, steps.filter((x) => x.done).length - 1));
+        if (n === grown.length - 1 && steps.every((x) => x.done)) dayDone();
+        return true;
+      }, 420 + n * 500);
+    });
+  }
+  // Alle Schritte für heute geschafft: Der Springer hüpft, der Tag in der Woche leuchtet auf.
+  function dayDone() {
+    if ($("heute").hidden) return;
+    for (const horse of $("ring").querySelectorAll("span svg")) Effects.gesture(horse, "n", 1.3);
+    $("ring").classList.add("full");
+    $("week").querySelector(".is-today")?.classList.add("full");
+    setTimeout(() => { if (!$("heute").hidden) Sound.play("rank"); }, 260);
   }
   function showToday() {
     const next = nextLevel();
@@ -71,6 +104,7 @@
     const isNew = !first?.basic && !sum(allLevels) && !Progress.lastGame() && !Progress.running();
     const open = steps.filter((s) => !s.done && !s.closed);
     const now = isNew ? null : open.find((s) => s.share) || open[0]; // Angefangenes geht vor
+    $("ring").classList.remove("full");
     drawRing(steps);
     $("now-label").textContent = new Date().toLocaleDateString("de", { weekday: "long", day: "numeric", month: "long" });
     $("now-name").textContent = now ? now.title || now.name : isNew ? "Schön, dass du da bist" : "Für heute geschafft!";
@@ -234,6 +268,7 @@
     const [x, y] = Scenes[WORLDS.indexOf(world)].path[i];
     const won = crowns(level);
     const isNext = level === (world.levels.find((l) => !crowns(l)));
+    const isHome = i === world.levels.length - 1 && world.levels.every(crowns); // alles geschafft: Die Figur bleibt am Ziel
     const medals = Array.from({ length: won }, (_, c) => `<g class="medal" style="--n:${c}"><g transform="translate(${x - won * 7.500 + c * 15} ${y + 17}) scale(.15)">${inner(Pieces.crown(true))}</g></g>`).join("");
     const [piece, shade] = Icons.whoIs(world);
     // Der Springer schaut dorthin, wo es weitergeht.
@@ -241,20 +276,23 @@
     const guide = `<g class="walker" data-piece="${piece}" data-color="${shade}"><ellipse class="ground" cx="${x}" cy="${y - 21}" rx="17" ry="5"/><g class="pose" ${piece === "n" && ahead ? `transform="translate(${2 * x}) scale(-1 1)"` : ""}><g class="gesture"><svg class="me face day" x="${x - 27}" y="${y - 73}" width="54" height="54" viewBox="4 4 92 92">${Faces.walker([piece, shade])}</svg></g></g></g>`;
     const isFresh = played?.level === level && won > played.before; // gerade geschafft: leuchtet einmal grün
     const tick = isFresh ? `<g class="tick"><circle cx="${x + 17}" cy="${y - 17}" r="10"/><path d="M${x + 12.500} ${y - 17}l3.200 3.200 6-6.400"/></g>` : "";
-    return `<g class="stop ${isNext ? "next" : ""} ${isFresh ? "fresh" : ""}" role="button" tabindex="0" data-level="${level.id}" aria-label="${i + 1}: ${level.name}, ${won} von 3 Kronen" aria-pressed="${level === chosen}">
+    return `<g class="stop ${isNext ? "next" : ""} ${isHome ? "home" : ""} ${isFresh ? "fresh" : ""}" role="button" tabindex="0" data-level="${level.id}" aria-label="${i + 1}: ${level.name}, ${won} von 3 Kronen" aria-pressed="${level === chosen}">
       <ellipse cx="${x}" cy="${y + 13}" rx="26" ry="15" fill="url(#m-shadow)"/><circle class="ring" cx="${x}" cy="${y}" r="27"/><circle class="disc" cx="${x}" cy="${y}" r="21"/>
-      <text x="${x}" y="${y + 6.500}">${i + 1}</text>${medals}${tick}${isNext ? guide : ""}</g>`;
+      <text x="${x}" y="${y + 6.500}">${i + 1}</text>${medals}${tick}${isNext || isHome ? guide : ""}</g>`;
   }
 
   function drawPages() {
+    onward = null;
     const mode = Theme.mode();
     $("pages").innerHTML = WORLDS.map((world, w) => `<div class="page" style="background:${Scenes[w].ground(mode)}" ${w === page ? "" : "inert"}>
-      <svg viewBox="0 0 390 770" preserveAspectRatio="xMidYMax slice">${Scenes[w].draw(mode)}<path class="trace" d="${Scenes[w].route}" stroke-dasharray="0 9999"/>${world.levels.map((level, i) => drawStop(world, level, i)).join("")}<path class="route" d="${Scenes[w].route}" fill="none"/></svg></div>`).join("");
+      <svg class="back" viewBox="0 0 390 770" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${Scenes[w].draw(mode).back}</svg>
+      <svg viewBox="0 0 390 770" preserveAspectRatio="xMidYMax slice">${Scenes[w].draw(mode).front}<path class="trace" d="${Scenes[w].route}" stroke-dasharray="0 9999"/>${world.levels.map((level, i) => drawStop(world, level, i)).join("")}<path class="route" d="${Scenes[w].route}" fill="none"/></svg></div>`).join("");
     played = null;
     showPlace();
     scrollToPage(page, "instant");
     showStop();
-    walkOn();
+    if (Stage.feastOf(WORLDS[page].id)) feast();
+    else walkOn();
   }
   // Ist seit dem letzten Besuch etwas dazugekommen, läuft die Figur den Weg bis zur neuen Station.
   function walkOn() {
@@ -285,6 +323,53 @@
       },
     });
   }
+  // ---------- Ein ganzer Ort ist geschafft ----------
+  // Der Weg wird von unten nach oben golden, die Figur jubelt, über dem Wahrzeichen steigt ein Feuerwerk auf.
+  // Alles läuft nebenher: Wer weiterwischt oder etwas antippt, wartet nicht.
+  let onward = null; // Nummer des nächsten offenen Orts, solange er auf der Karte unten angeboten wird
+  function feast() {
+    const world = WORLDS[page];
+    const open = WORLDS.findIndex((w, i) => i > page && !w.levels.every(crowns));
+    const next = open >= 0 ? open : WORLDS.findIndex((w) => !w.levels.every(crowns));
+    onward = next >= 0 ? next : null;
+    shownNext[world.id] = -1;
+    showPlace();
+    if (!Effects.on()) { Sound.play("rank"); return; }
+    const sheet = $("pages").children[page], here = page;
+    const seen = () => onPath() && page === here && sheet.isConnected;
+    const trace = sheet.querySelector(".trace"), route = sheet.querySelector(".route");
+    const { path, top } = Scenes[page];
+    const total = Effects.along(route, path.at(-1)), whole = route.getTotalLength();
+    const waiting = path.map((p, i) => ({ at: Effects.along(route, p), stop: sheet.querySelectorAll(".stop")[i], p }));
+    trace.classList.add("gold");
+    Effects.grow(1900, (u) => {
+      if (!seen()) { trace.remove(); return false; }
+      trace.setAttribute("stroke-dasharray", `0 0 ${Math.max(0.01, total * u)} ${whole}`);
+      while (waiting.length && waiting[0].at <= total * u + 1) {
+        const { stop, p } = waiting.shift();
+        stop.classList.add("reached");
+        Effects.ripple(stop, p, "#ffc53d");
+        Sound.play("step");
+      }
+      return true;
+    }, 500);
+    setTimeout(() => {
+      if (!seen()) return;
+      Sound.play("rank");
+      greet(sheet.querySelector(".stop.home .walker"));
+      const box = $("sparks").getBoundingClientRect(), art = sheet.querySelector(".route").getScreenCTM();
+      const [x, y] = [top[0] * art.a + art.e - box.x, top[1] * art.d + art.f - box.y];
+      const free = $("story").getClientRects().length ? $("story").getBoundingClientRect().bottom - box.y + 26 : 90; // nicht hinter der Karte
+      Effects.fireworks($("sparks"), [[0, 0], [-95, 34], [60, 26], [-40, -8], [95, 60], [-120, 76], [0, 14]].map(([dx, dy]) => [Math.min(box.width - 46, Math.max(46, x + dx)), Math.max(free, y + dy)]));
+      Effects.cascade([$("story")], 0);
+    }, 2150);
+    setTimeout(() => { if (seen()) greet(sheet.querySelector(".stop.home .walker")); }, 4000);
+  }
+  $("sheet-go").addEventListener("click", (e) => {
+    if (onward === null) return;
+    e.preventDefault();
+    turn(onward);
+  });
   // Die Figur freut sich kurz: bei der Ankunft und wenn man sie antippt
   function greet(walker, amount = 1) {
     const { piece, color } = walker.dataset;
@@ -295,7 +380,7 @@
   }
   // Zwischendurch rührt sie sich ein wenig, damit der Weg lebt.
   setInterval(() => {
-    const walker = onPath() && !document.hidden && $("pages").children[page]?.querySelector(".stop.next:not(.coming) .walker");
+    const walker = onPath() && !document.hidden && $("pages").children[page]?.querySelector(":is(.stop.next:not(.coming), .stop.home) .walker");
     if (walker) Effects.gesture(walker.querySelector(".gesture"), walker.dataset.piece, 0.45);
   }, 5200);
   // Quer gehalten ist der Weg höher als der Bildschirm: zur gewählten Station rollen.
@@ -313,6 +398,13 @@
     $("place").querySelector("p").textContent = `${world.title} · ${count(world.levels)}`;
     $("story").innerHTML = `${Icons.person(Icons.whoIs(world), finished ? "freut" : "ruhig")}<span>${finished ? world.ending : world.story}</span>`;
     $("dots").innerHTML = WORLDS.map((w, i) => `<button data-page="${i}" aria-label="${Scenes[i].place}" ${i === page ? 'aria-current="true"' : ""}></button>`).join("");
+    if (onward !== null) {
+      $("sheet-name").textContent = `Als Nächstes: ${Scenes[onward].place}`;
+      $("sheet-crowns").innerHTML = "";
+      $("sheet-go").textContent = "Weiter";
+      $("sheet-go").href = `#welt-${WORLDS[onward].id}`;
+      return;
+    }
     $("sheet-name").textContent = chosen.name;
     $("sheet-crowns").innerHTML = Pieces.crowns(crowns(chosen));
     $("sheet-go").textContent = crowns(chosen) ? "Noch mal" : "Los!";
@@ -338,6 +430,8 @@
     if (!onPath() || !$("pages").clientWidth) return;
     const now = Math.round($("pages").scrollLeft / $("pages").clientWidth);
     if (now === page || !WORLDS[now]) return;
+    onward = null;
+    Effects.stopFireworks($("sparks"));
     $("pages").children[page].inert = true;
     $("pages").children[now].inert = false;
     focusOn(WORLDS[now]);
@@ -355,6 +449,7 @@
     const walker = e.target.closest(".walker");
     if (walker) { greet(walker); Sound.play("step"); }
     chosen = allLevels.find((level) => level.id === stop.dataset.level);
+    onward = null;
     markStop();
     showPlace();
   }

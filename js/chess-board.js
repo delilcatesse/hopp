@@ -105,7 +105,10 @@ function createChessBoard(fen, onMove, { both = false } = {}) {
       return;
     }
     Sound.play(sound.captured ? "hit" : sound.isKingsideCastle() || sound.isQueensideCastle() ? "castle" : "move", sound.piece);
-    if (chess.inCheck()) Sound.play("check");
+    if (chess.inCheck()) {
+      Sound.play("check");
+      Stage.flinch(tokens.find((t) => t.type === "k" && t.color === chess.turn()).key);
+    }
   }
 
   function askPromotion() {

@@ -448,6 +448,8 @@ dialog .fine { font-size: 13px !important; line-height: 1.35; }
 #win h2 { font-size: 28px; }
 #win-hero { display: flex; justify-content: center; gap: 12px; }
 #win-hero { position: relative; }
+#win-hero .old-rank { position: absolute; inset: 0; display: grid; place-items: center; }
+#win-chips b { font-variant-numeric: tabular-nums; }
 #win-hero .tile { --size: 96px; position: relative; }
 #win-hero.ringed { width: 122px; height: 122px; align-items: center; }
 #win-hero.ringed .tile { --size: 92px; }

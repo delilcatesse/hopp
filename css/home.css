@@ -46,6 +46,10 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
 #week ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 #week li { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--soft); background: var(--track); }
 #week .on { color: #fff; background: var(--blue); }
+#ring.full > svg { animation: ring-full .7s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes ring-full { 40% { transform: scale(1.09); } }
+#week .full { animation: day-full 1.5s ease-out; }
+@keyframes day-full { 0% { transform: none; } 14% { transform: scale(1.38); box-shadow: 0 0 0 3px #ffc53d, 0 0 22px 8px rgb(255 197 61 / .75); } 32% { transform: scale(.95); } 44%, 70% { transform: none; box-shadow: 0 0 0 3px #ffc53d, 0 0 14px 4px rgb(255 197 61 / .5); } 100% { transform: none; } }
 #week .is-today { box-shadow: 0 0 0 2px var(--link); }
 
 /* ---------- Reise ---------- */
@@ -53,9 +57,18 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
 #home-screen > #reise { padding: 0; overflow: hidden; }
 #home-screen > #reise > * + * { margin: 0; }
 #home-screen:has(#reise:not([hidden]))::after { display: none; }
-#pages { height: 100%; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#pages { isolation: isolate; height: 100%; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .page { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.page > svg { display: block; width: 100%; height: 100%; }
+.page { display: grid; overflow: clip; view-timeline: --page inline; }
+.page > svg { grid-area: 1 / 1; position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+.page > .back { z-index: 0; }
+/* Tiefe: Himmel und Horizont hinken beim Wischen etwas hinterher. Das rechnet der Browser selbst mit,
+   ohne Skript. Ältere Geräte kennen es nicht und wischen wie bisher. */
+@supports (animation-timeline: view()) {
+  .page > .back { animation: depth linear both; animation-timeline: --page; }
+}
+@keyframes depth { from { transform: translateX(-22%); } to { transform: translateX(22%); } }
+#home-screen > #reise > #sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* Kleine Bewegungen in der Landschaft. Nur auf der Seite, die man gerade sieht. */
 .scene [class^="s-"] { transform-box: fill-box; transform-origin: center; }
 .scene .s-cloud { animation: s-drift 11s ease-in-out var(--d, 0s) infinite alternate; }
@@ -132,6 +145,8 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
 .ripple { transform-box: fill-box; transform-origin: center; pointer-events: none; }
 /* Hinter der laufenden Figur leuchtet der Weg in ihrer Farbe. */
 .trace { fill: none; stroke-width: 6; stroke-linecap: round; pointer-events: none; }
+.trace.gold { stroke: #ffc53d; stroke-width: 11; }
+.stop.home .ring { stroke: #ffc53d; opacity: 1; }
 .stop.fresh .medal { animation: medal .5s cubic-bezier(.2, 1.7, .4, 1) calc(.45s + var(--n) * .14s) both; transform-box: fill-box; transform-origin: center; }
 @keyframes medal { from { transform: translateY(-9px) scale(0); opacity: 0; } }
 /* Auf niedrigen Bildschirmen braucht der Weg den Platz */
@@ -237,6 +252,7 @@ nav::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px;
   nav svg.fill { width: 20px; }
   /* Quer: der Weg ist höher als der Bildschirm und lässt sich nach oben schieben */
   .page { overflow-y: auto; }
+  .page > .back { animation: none; }
   .page > svg { height: auto; aspect-ratio: 390 / 770; }
   #sheet { left: auto; right: 16px; bottom: 70px; width: 300px; }
 }
