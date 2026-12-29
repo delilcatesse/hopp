@@ -158,8 +158,10 @@ const Scenes = (() => {
       ${wave("M24 280q7-5 14 0t14 0", 0)}${wave("M118 272q7-5 14 0t14 0", 1)}${wave("M232 288q7-5 14 0t14 0", 2)}${wave("M116 318q7-5 14 0t14 0", 3)}${wave("M22 322q7-5 14 0t14 0", 4)}
       ${CUT}<g class="s-boat"><g transform="translate(184 306)">${k.shape("M3-10v-54q0-4 4-1 25 24 24 51 0 4-4 4z", "#ffffff", mix("#ffffff", C.sea[1], 0.35))}${k.shape("M-4-10v-42q0-4-4 0-15 16-19 38-1 4 3 4z", ...C.pop)}${k.shape("M-34-5q-1-3 3-3h66q4 0 3 3-5 16-17 16h-38q-12 0-17-16z", ...C.wall)}</g></g>
       ${k.hill("M250 306q28-44 78-50t90-4", 0.15)}
-      ${k.night ? `<path class="s-beam" d="M322 158L70 118v84z" fill="${k.across("#fff6c8", "#fff6c8", 0, 0.5)}"/>` : ""}
+      ${k.night ? `<g transform="translate(150 282)"><ellipse class="s-glint" rx="46" ry="9" fill="${k.halo("#fff3b8", 0.75)}"/></g>
+      <g transform="translate(328 163)"><g class="s-beam"><path d="M0-3L-300-46v92L0 3z" fill="${k.across("#fff6c8", "#fff6c8", 0, 0.62)}"/><path d="M0-1.500L-300-17v34L0 1.500z" fill="${k.across("#fff6c8", "#fff6c8", 0, 0.6)}"/></g></g>` : ""}
       ${k.shade(330, 266, 26)}<g transform="translate(328 266)">${k.echo(light, C.wall[1], 5, 0, 0.5)}${k.shape(light, ...C.wall)}<path d="M-10.600-46h21.200l1.200 20h-23.600z" fill="${k.down(...C.roof)}"/><path d="M-8.400-80h16.800l1 17h-18.800z" fill="${k.down(...C.roof)}"/><rect x="-12" y="-94" width="24" height="7" rx="3" fill="${k.down(...C.roof)}"/>${k.night ? k.glow(0, -104, 36, "#ffd98a", 0.9) : ""}<rect x="-7" y="-112" width="14" height="19" rx="3" fill="${C.lit}"/>${k.shape("M-12-110q0-13 12-15 12 2 12 15 0 2-2 2h-20q-2 0-2-2z", ...C.roof)}</g>
+      ${k.night ? `<g transform="translate(328 163)"><g class="s-flare"><circle r="46" fill="${k.halo("#fff3b8", 0.95)}"/><circle r="9" fill="#fffdf0"/></g></g>` : ""}
       ${k.hill("M-20 352q130-28 226-16t204-58", 0.24)}<path d="M-20 352q130-28 226-16t204-58" fill="none" stroke="#ffffff" stroke-width="6" opacity="${k.night ? 0.16 : 0.75}"/>
       ${k.hill("M-20 412q140-34 240-10t190-44", 0.42)}${k.hill("M-20 508q130-42 250-14t180-26", 0.7)}${road}
       ${palm(356, 590, 1.05)}${palm(34, 494, 0.72)}

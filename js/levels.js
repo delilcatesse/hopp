@@ -96,9 +96,9 @@ const LEVELS = [
           "..R..."],
   },
   {
-    id: "figur-q", piece: "q", who: "Dora",
+    id: "figur-q", piece: "q", who: "Mona",
     name: "Die Dame kann alles",
-    text: "Ich bin Dora, die Dame. Ich ziehe wie Turm und Läufer zusammen: gerade und schräg!",
+    text: "Ich bin Mona, die Dame. Ich ziehe wie Turm und Läufer zusammen: gerade und schräg!",
     showMoves: true,
     par: 5,
     lesson: "Die Dame zieht gerade und schräg, so weit sie will. Sie ist deine stärkste Figur.",

@@ -303,8 +303,8 @@ const WORLDS = [
     title: "Schachmatt",
     about: "Bring Partien wirklich zu Ende.",
     guide: ["w", "q"],
-    who: "Dora",
-    story: "Knurr hat sich verschanzt. Dora weiß, wie man einen König in die Enge treibt.",
+    who: "Mona",
+    story: "Knurr hat sich verschanzt. Mona weiß, wie man einen König in die Enge treibt.",
     ending: "Die Burg ist erobert! Aber Knurr ist mit einem Boot geflohen.",
     tile: ["red", "king"],
     levels: [
@@ -350,7 +350,7 @@ const WORLDS = [
       {
         id: "matt-1",
         name: "Der Matt-Blick",
-        text: "Ich bin Dora. Matt heißt: angegriffen, und kein lila Feld mehr frei!",
+        text: "Ich bin Mona. Matt heißt: angegriffen, und kein lila Feld mehr frei!",
         question: "Lila sind Knurrs freie Felder. Setz ihn in einem Zug matt!",
         lesson: "Frag bei jedem Schach: Welche Felder hat der König noch? Bei null ist es matt.",
         show: pool("mate1", 0, 2),
