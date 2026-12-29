@@ -48,6 +48,7 @@ const Intro = (() => {
   }
   function finish(elo) {
     Progress.begin(kind.id, elo);
+    Journal.add("E", kind.id, "ohne Test", `Stärke ${elo}`);
     if (location.hash === "#heute") window.dispatchEvent(new HashChangeEvent("hashchange"));
     else location.hash = "heute";
   }
@@ -71,6 +72,7 @@ const Intro = (() => {
       onFinish() {
         Stage.close();
         Progress.begin(kind.id, guess.elo());
+        Journal.add("E", kind.id, `Test ${right} von ${Placement.QUESTIONS}`, `Stärke ${guess.elo()}`);
         show("result", guess.elo(), right);
       },
     };

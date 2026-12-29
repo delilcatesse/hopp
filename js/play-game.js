@@ -72,18 +72,19 @@ const PlayGame = (() => {
   function record(level, saved, result) {
     const start = level.play.starts[saved.chosen];
     const before = Progress.rating().elo;
+    Journal.done();
     queueMicrotask(() => writeDown(level, saved, result, before)); // erst danach steht die neue Stärke fest
     Progress.gameOver({ result, moves: saved.moves, title: level.free ? `${start.name} (${saved.elo})` : level.name, side: level.side || "w", fen: saved.fen || start.fen, line: saved.line, date: Date.now(), ...(level.measure && { measure: true }) }, slotOf(level));
   }
   // Eintrag fürs Lerntagebuch, mit echten Feldnamen auch bei Schwarz
   function writeDown(level, saved, result, before) {
     const real = (list = []) => list.map((san) => (level.side === "b" ? mirrorText(san) : san)).join(" ") || "-";
-    const { hints = 0, undone = [], doubted = [], times = [], gaveUp } = saved.log || {};
+    const { hints = 0, undone = [], doubted = [], times = [], gaveUp, guided } = saved.log || {};
     const after = Progress.rating().elo;
     Journal.add("P", level.measure ? "messen" : level.free ? "frei" : level.id, `Knurr ${saved.elo}`, level.side === "b" ? "schwarz" : "weiss",
       gaveUp ? "aufgegeben" : { won: "gewonnen", lost: "verloren", draw: "remis" }[result], `${before} > ${after}`, `Tipps ${hints}`, `Zurück ${real(undone)}`, `Sicher ${real(doubted)}`,
       level.free && !level.measure ? `Auftrag ${Progress.mission().id} ${Progress.mission().done ? "geschafft" : "offen"}` : "-",
-      `${level.free ? "" : `[${level.side === "b" ? mirrorFen(saved.fen) : saved.fen}] `}${real(saved.line)}`, times.join(" "));
+      `${level.free ? "" : `[${level.side === "b" ? mirrorFen(saved.fen) : saved.fen}] `}${real(saved.line)}`, times.join(" ") || "-", guided ? `geführt ab Zug ${guided}` : "");
   }
   // Liefert { text, chip, reached }, je nachdem, was zu melden ist.
   // Freie Partien mit höchstens zwei Hilfen zählen für die eigene Stärke, jede nur einmal.
@@ -320,6 +321,7 @@ const PlayGame = (() => {
       if (!stillHere()) return;
       busy = false;
       guiding = yes;
+      if (yes) log.guided = past.length + 1;
       if (yes) helps = Math.max(helps, 3);
       else Stage.say("Gut! Denk dran: Knurr braucht immer ein freies Feld, bis es Matt ist.");
       keep();

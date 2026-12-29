@@ -125,6 +125,7 @@ const Stage = (() => {
   function open(newGame, { name, world, text, size, back, tabs, side }) {
     game = newGame;
     round++;
+    Journal.enter(location.hash.slice(1) || world.id || "");
     $("win").hidden = true;
     $("win-hero").classList.remove("shine");
     lastLanding = null;
@@ -164,7 +165,7 @@ const Stage = (() => {
     say(text);
   }
   let shownWorld = ""; // Welt und Level, für die Bewegung im Umschalter
-  function close() { game = null; round++; $("win").hidden = true; }
+  function close() { Journal.leave(); game = null; round++; $("win").hidden = true; }
 
   // Liefert eine Prüfung: Läuft noch dasselbe Level wie jetzt?
   function sameRound() {
@@ -323,6 +324,7 @@ const Stage = (() => {
   // true = an, false = ausgegraut, null = versteckt
   function tools({ status, undo, restart, hint, undoLabel = "Zug zurück", restartLabel = "Neu" }) {
     $("moves").textContent = status;
+    Journal.at(status);
     label("undo", undoLabel);
     label("restart", restartLabel);
     for (const [id, value] of Object.entries({ undo, restart, hint })) {
@@ -354,6 +356,7 @@ const Stage = (() => {
     $("proceed").hidden = false;
     $("proceed").textContent = label;
     $("proceed").onclick = () => {
+      Journal.touch();
       $("proceed").hidden = true;
       $("second").hidden = true;
       $("tools").hidden = false;
@@ -442,7 +445,7 @@ const Stage = (() => {
   function win({ id, count, pictures, title, result, chips = [], lesson, next, nextLabel, extra, again = true, gauge, rank = false, casual = false, action, over = false }) {
     // casual: eine Partie zu zweit. Sie wird nirgends gespeichert und gibt keine Kronen.
     if (casual) count = 0;
-    else keepResult(id, count);
+    else { keepResult(id, count); Journal.done(); }
     // Spricht ein Gesicht, schließt sich um seine Kachel mit jeder Krone ein Stück Ring.
     const hasFace = !casual && pictures.length === 1 && pictures[0].includes("face-tile");
     $("win-hero").innerHTML = pictures.join("") + (hasFace ? Faces.ring() : "");
@@ -549,6 +552,7 @@ const Stage = (() => {
     if (!e.isPrimary || e.button > 0) return;
     ignoreClick = false;
     const square = e.target.closest("button");
+    Journal.touch();
     drag = square && game && $("win").hidden ? { from: Number(square.dataset.square), x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" } : null;
   });
   window.addEventListener("pointermove", (e) => {

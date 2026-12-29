@@ -84,5 +84,5 @@ const Settings = (() => {
   for (const button of document.querySelectorAll(".open-settings")) button.addEventListener("click", open);
   apply();
 
-  return { on: (id) => values[id], onChange: (listener) => listeners.push(listener) };
+  return { listed: () => [...SWITCHES.filter((s) => values[s.id]).map((s) => s.id), values.look, values.board], on: (id) => values[id], onChange: (listener) => listeners.push(listener) };
 })();

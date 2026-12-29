@@ -89,6 +89,7 @@ const PuzzleGame = (() => {
     let step = 0;        // wie viele eigene Züge in dieser Aufgabe schon gespielt sind
     let misses = 0;      // Fehler in der ganzen Runde
     let taskMisses = 0;  // Fehler in dieser Aufgabe
+    let tried = []; // falsche Versuche in dieser Aufgabe, fürs Lerntagebuch
     let hintStep = 0;
     let shown = false;   // wurde der Zug dieser Aufgabe schon verraten?
     let carried = 0;     // Fehler aus der Zeit vor dem Unterbrechen oder "Neu"
@@ -143,6 +144,7 @@ const PuzzleGame = (() => {
       watch?.();
       watch = Journal.stopwatch();
       taskMisses = carried;
+      tried = [];
       carried = 0;
       remember();
       shown = false;
@@ -233,6 +235,7 @@ const PuzzleGame = (() => {
       }
       misses++;
       taskMisses++;
+      tried.push(square ? `?${square}` : "?nichts"); // Antwort auf „Was droht?“
       remember();
       Sound.play("oops");
       if (square === null) Stage.say("Doch, etwas droht! Geh Knurrs Figuren einzeln durch: Wen sehen sie?", "denkt");
@@ -328,6 +331,7 @@ const PuzzleGame = (() => {
     }
 
     async function mistake(outcome, tokens, stillHere) {
+      tried.push(board.chess.history().at(-1));
       misses++;
       taskMisses++;
       remember();
@@ -357,7 +361,7 @@ const PuzzleGame = (() => {
       const seconds = watch();
       if (round !== "show") {
         const topic = task().topic || world.id;
-        Journal.add("A", level.id === "runde" || level.id === "rueckblick" ? level.id : `${level.id}/${round}`, topic, keyOf(), Progress.ratingOf(keyOf(), task().rating), `${taskMisses} Fehler`, `Tipp ${hintStep}`, `${seconds} s`);
+        Journal.add("A", level.id === "runde" || level.id === "rueckblick" ? level.id : `${level.id}/${round}`, topic, keyOf(), Progress.ratingOf(keyOf(), task().rating), `${taskMisses} Fehler`, `Tipp ${hintStep}`, `${seconds} s`, tried.length ? `versucht ${tried.map((x) => ((task().side || level.side) === "b" ? mirrorText(x) : x)).join(" ")}` : "");
         if (level.test) level.test(taskMisses === 0); // Einstufung: sucht die nächste Aufgabe aus
         else if (world.basics) Progress.played(); // zu leicht, um etwas über das Können zu sagen
         else Progress.note(keyOf(), topic, taskMisses, task().rating, round !== "ask");
@@ -406,6 +410,7 @@ const PuzzleGame = (() => {
     }
 
     function finish() {
+      Journal.done();
       if (level.test) { level.onFinish(); return; }
       // Der Beweis ist nicht gelungen: das ganze Level, ohne Vorwurf
       if (level.whole && misses) {
