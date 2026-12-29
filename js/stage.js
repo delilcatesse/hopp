@@ -157,6 +157,7 @@ const Stage = (() => {
     $("speaker").innerHTML = Icons.speaker(world);
     who = Icons.whoIs(world);
     $("speaker-name").textContent = world.who || "Knurr";
+    $("lesson-name").textContent = tabs ? ` · ${name}` : ""; // oben stehen dann die Runden, darum der Name hier
     $("back").onclick = () => { location.hash = back; };
     $("board").style.setProperty("--n", size);
     $("board").classList.toggle("full", size === 8);
