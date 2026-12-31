@@ -10,8 +10,9 @@ const YOUR = { p: "deinen Bauern", n: "deinen Springer", b: "deinen Läufer", r:
 const inWords = (move) => (move.isKingsideCastle() || move.isQueensideCastle() ? "Rochade"
   : `${NAMES[move.piece]} ${move.captured ? "schlägt auf" : "nach"} ${move.to}`);
 
+// before = Knurrs Zug vor dieser Stellung [von, nach], falls bekannt.
 // both: Zwei Menschen spielen gegeneinander (duel.js), dann gehört jede Figur dem, der am Zug ist.
-function createChessBoard(fen, onMove, { both = false } = {}) {
+function createChessBoard(fen, onMove, { both = false, before = null } = {}) {
   const chess = new Chess(fen);
   const mine = (token) => token?.color === (both ? chess.turn() : "w");
   // Jede Figur behält ihre Nummer, damit sie beim Ziehen über das Brett gleitet.
@@ -22,7 +23,7 @@ function createChessBoard(fen, onMove, { both = false } = {}) {
   let marks = {};
   let waiting = false; // wartet gerade auf „Ziehen“ (Einstellung „Züge bestätigen“)
   let sound = null; // was klingt, sobald sich etwas bewegt: ein Zug oder "back" beim Zurücknehmen
-  let last = null; // der letzte Zug, wird auf dem Brett leicht eingefärbt
+  let last = before && { from: before[0], to: before[1] }; // der letzte Zug, wird auf dem Brett leicht eingefärbt
 
   for (const row of chess.board()) for (const p of row) {
     if (p) tokens.push({ key: `t${counter++}${p.type}`, square: p.square, type: p.type, color: p.color });
@@ -58,7 +59,7 @@ function createChessBoard(fen, onMove, { both = false } = {}) {
     for (let i = 0; i < count; i++) chess.undo();
     tokens = oldTokens;
     sound = "back";
-    last = chess.history({ verbose: true }).at(-1) || null;
+    last = chess.history({ verbose: true }).at(-1) || (before && { from: before[0], to: before[1] });
     selected = null;
     marks = {};
   }

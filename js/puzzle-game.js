@@ -162,7 +162,7 @@ const PuzzleGame = (() => {
       hintStep = 0;
       busy = false;
       Stage.setSide(task().side || level.side);
-      board = createChessBoard(task().fen, play);
+      board = createChessBoard(task().fen, play, { before: task().threat === undefined ? task().last : null });
       findSolution();
       looking = task().threat !== undefined;
       if (looking && task().last) board.mark({ was: new Set(task().last) });
@@ -290,7 +290,7 @@ const PuzzleGame = (() => {
       const own = t.asks?.[step] || (step === 0 && t.ask);
       const first = round === "ask" ? QUESTIONS[t.motif] && level.question !== undefined ? level.question : QUESTIONS[t.motif] || level.question : null;
       const answer = reply ? `Knurr: ${inWords(reply)}. ` : "";
-      const text = own || (step === 0 && (first || (round === "alone" ? "Du bist am Zug. Was ist der beste Zug?" : ""))) || "Und jetzt?";
+      const text = own || (step === 0 && (first || (round === "alone" ? level.goal || (world.basics && level.question) || "Du bist am Zug. Was ist der beste Zug?" : ""))) || "Und jetzt?";
       const greeting = index === 0 && step === 0 && !own && rounds[0] === round && level.text ? `${level.text} ` : "";
       const color = step === 0 ? yourColor() : "";
       Stage.say(color + greeting + answer + text);
